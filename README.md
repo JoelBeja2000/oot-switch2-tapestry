@@ -35,6 +35,7 @@ All 62 individual layers, native originals, PBR maps, and the Reddit preview are
 | Folder | Files | Resolution | Description |
 |---|---:|---|---|
 | [`Full/`](Full/) | 4 | `6144 × 12288` (`3456 × 1536` ED) | Full tapestry renders (Complete, In-Progress, Empty Base, and Ending closeup) with 1:1 native woven thread detail and 3D normal-map relief |
+| [`Lit_Versions/`](Lit_Versions/) | 4 | `1536 × 3072` & `6144 × 12288` | Full PBR lit renders using all game maps (`_Alb`, `_Nrm`, `_Rgh`, `_Mtl`, `_Cav`) + ACES Filmic tone mapping: **Temple of Time Warm** (`1536×3072` in repo + `6144×12288` in Releases), **Museum Daylight**, and **Moonlight + Ganon Fire** |
 | [`Layers_Complete/`](Layers_Complete/) | 21 | `6144 × 12288` RGBA | All 21 individual completed story/quest elements on a full aligned canvas with exact feathered transparency — ready to stack directly over `Tapestry_Base_6144x12288.png` in Photoshop, GIMP, or Figma |
 | [`Layers_Cropped/`](Layers_Cropped/) | 21 | Up to `6002 × 1159` RGBA | The same 21 completed elements tightly cropped to each piece's exact bounding box (transparent PNG) |
 | [`Layers_InProgress/`](Layers_InProgress/) | 20 | `6144 × 12288` RGBA | All 20 unlocked/in-progress silhouette layers on a full aligned canvas with feathered transparency |
