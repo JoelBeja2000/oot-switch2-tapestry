@@ -20,7 +20,8 @@ This repository contains the complete Challenge Menu Tapestry at maximum detail 
 
 Because the full lossless Ultra-HD PNGs are ~97–130 MB each, they are hosted in **[Releases (`v1.0`)](https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/tag/v1.0)** for fast, unlimited direct downloads:
 
-- **[Tapestry_Complete_6144x12288.png](https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288.png)** (`6144 × 12288` px, 98.6 MB) — Complete Tapestry with 1:1 woven threads & 3D relief
+- **[Tapestry_Complete_6144x12288.png](https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288.png)** (`6144 × 12288` px, 98.6 MB) — Complete Tapestry with 1:1 woven threads & neutral studio relief
+- **[Tapestry_Complete_6144x12288_Lit.png](https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288_Lit.png)** (`6144 × 12288` px, 140.2 MB) — Complete Tapestry with full PBR Temple of Time warm lighting, metallic gold sheen & ACES Filmic tone mapping
 - **[Tapestry_InProgress_6144x12288.png](https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_InProgress_6144x12288.png)** (`6144 × 12288` px, 96.7 MB) — In-Progress / Silhouettes version
 - **[Tapestry_Base_6144x12288.png](https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Base_6144x12288.png)** (`6144 × 12288` px, 97.8 MB) — Empty Base Tapestry
 - **[DeskMat_120x60cm_300DPI_14173x7087.png](https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/DeskMat_120x60cm_300DPI_14173x7087.png)** (`14173 × 7087` px, 129.8 MB) — Horizontal `120 × 60 cm` (`1200 × 600 mm`) print-ready desk mat at exact **300 DPI**
@@ -112,6 +113,31 @@ Each story/quest element on the tapestry is rendered in-game as its own `.bfres.
 - `6144 × 12288` px → **52 × 104 cm at 300 DPI** (or **104 × 208 cm at 150 DPI**)
 - `DeskMat_120x60cm_300DPI_14173x7087.png` → **120 × 60 cm at 300 DPI**
 - `Gobelin 1000 × 800 (1:2.5)` → **100 × 200 cm on a 10×4/cm Jacquard loom** / **66.7 × 133.3 cm on a 15×6/cm fine loom**
+
+---
+
+## Custom Lighting Guide (Create Your Own Lit Renders)
+
+Because this repository includes **all original PBR maps** (`Native_Originals/` + `PBR_Maps/`), you can easily relight the tapestry in **Blender** (free & open-source) or any 3D/2D editor to match any mood — warm Temple of Time torchlight, bright gallery daylight, or dramatic moonlight.
+
+### Option A: Interactive 3D Lighting in Blender (2 Minutes)
+1. **Create the canvas:** Press `Shift + A → Mesh → Plane` and set Scale to `X = 1.0`, `Y = 2.0` (exact `1:2` tapestry ratio).
+2. **Connect the PBR maps** in the **Shader Editor** (`Principled BSDF`):
+   - **Base Color:** `Native_Originals/Cloth_TapestryChallengeMenu_Complete_Alb.png` (`Color Space: sRGB`)
+   - **Roughness:** `PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Rgh.png` (`Color Space: Non-Color`)
+   - **Metallic:** `PBR_Maps/Cloth_TapestryChallengeMenu_Base_Mtl.png` (`Color Space: Non-Color`) — makes the Triforce, Medallions, and gold border gleam like real metallic thread!
+   - **Normal Map (Important Switch 2 Detail):** Nintendo packs Switch 2 normal maps in **LA format (`Red = X`, `Alpha = Y`)**. Load `PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Nrm.png` (`Color Space: Non-Color`) → connect `Color` to a **Separate Color** node (`R → X`) and `Alpha → Y` into a **Combine Color** node (with `B = 1.0`) → **Normal Map** node → `Principled BSDF Normal`.
+   - *(Optional 1:1 woven threads):* Load `PBR_Maps/Cloth_TapestryChallengeMenu_Detail_AO.png` and `Detail_Alb.png` with a **Texture Coordinate → Mapping** node (`Scale X = 8, Y = 16`) and multiply them gently into `Base Color` (and blend `Detail_Nrm.png` the same LA way).
+3. **Choose your lighting preset** (in Render Properties → Color Management, use **AgX** or **Filmic**):
+   - **Temple of Time (Warm Candlelight / In-Game Look):** Place a warm **Area Light** (`#FFD29D`, ~3200K) slightly above and to the left of the tapestry, with a dim warm dark-brown World background.
+   - **Bright Museum Gallery (Neutral):** Place a large neutral white **Area Light** (`#FFFFFF`, 5500K) centered in front of the tapestry with soft ambient fill.
+   - **Dramatic Ganon / Boss Mood:** Place a deep fiery orange **Point/Area Light** (`#FF5A2A`) near the bottom and a cool moonlight **Area Light** (`#6E9BFF`) from the top-right.
+
+### Option B: Quick Lighting in Photoshop / GIMP (No 3D Required)
+1. Open `Full/Tapestry_Complete_6144x12288.png` (or `Tapestry_Complete_6144x12288_Lit.png`).
+2. Add `PBR_Maps/Cloth_TapestryChallengeMenu_Cav.png` on top set to **Multiply** (`20–40%` opacity) to deepen cloth folds and crevices.
+3. Use `PBR_Maps/Cloth_TapestryChallengeMenu_Base_Mtl.png` as a **layer mask** on a **Curves / Hue-Saturation** adjustment layer to boost golden brightness and metallic contrast on the Triforce and borders.
+4. Add a subtle radial **Gradient / Vignette** layer (`Multiply` or `Soft Light`) tinted warm amber (`#3B2410`) or cool night blue (`#0F1A33`) to set the atmosphere.
 
 ---
 
