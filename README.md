@@ -72,14 +72,46 @@ Every layer mask was extracted directly from the game's `.bfres.zs` meshes (`rom
 
 ---
 
-## Technical Details
+## How It Was Extracted & Reconstructed
 
-- **Source assets:** `romfs/Tex/Cloth_TapestryChallengeMenu_*.bntx.zs` and `romfs/Model/Obj_TapestryChallengeMenu.*.bfres.zs`
-- **Native texture format:** Switch 2 (`Ounc`) BNTX, `ASTC 8×5 sRGB` (`0x3206`) for albedos, `ASTC 5×5 UNORM` LA-packed (`0x2f01`) for normal maps, `BC4 UNORM` (`0x1d01`) for roughness/cavity, unswizzled using Switch 2 64×8 GOB block-linear layout.
-- **Ultra-HD thread reconstruction:** The `768 × 768` tileable fabric weave (`Detail_Alb`, `Detail_AO`, `Detail_Nrm`) is tiled at 1:1 native pixel resolution across `6144 × 12288` (8 × 16 tiles) and combined with the macro embroidery normal map (`Complete_Nrm`) using tangent-space normal blending and linear-space shading.
-- **Print dimensions:**
-  - `6144 × 12288` px → **52 × 104 cm at 300 DPI** (or **104 × 208 cm at 150 DPI**)
-  - `DeskMat_120x60cm_300DPI_14173x7087.png` → **120 × 60 cm at 300 DPI**
+For anyone in the community who wants to understand (or reproduce) the exact pipeline used to extract Switch 2 textures and layers:
+
+### 1. Streaming target files from the `.nup` package
+Instead of unpacking the full ~25 GB `.nup` dump, the TOC (`NUP\x01` / `TOC\x01`) was read directly in Python using the `Nup` reader from [`ItsNotRexed/Hookshot`](https://github.com/ItsNotRexed/Hookshot) (`nx2/nup.py`) to extract only:
+- `romfs/Pack/ZsDic.pack.zs` (SARC archive containing the game's Zstandard dictionaries)
+- `romfs/Tex/Cloth_TapestryChallengeMenu*.bntx.zs` (20 texture archives)
+- `romfs/Model/Obj_TapestryChallengeMenu.*.bfres.zs` (41 individual quest/element layer meshes)
+
+### 2. Zstandard decompression
+Each `.zs` file was decompressed with `zstandard`, automatically matching its Zstd frame `dict_id` against the dictionaries unpacked from `ZsDic.pack.zs` (`zs.zsdic`, `pack.zsdic`, `bcett.byml.zsdic`, `bkprb.zsdic`).
+
+### 3. Switch 2 (`Ounc`) BNTX parsing & GOB unswizzling
+Switch 2 BNTX files use the `Ounc` container magic and a **different 64×8 GOB sector layout** than Switch 1 (Tegra X1). Using standard Tegra X1 deswizzling produces a 4×2 checkerboard artifact; instead, each 512-byte GOB was unswizzled using the exact Switch 2 (Ampere/Orin) sector order from Hookshot's `gpu/vk/texture_tiles.h`:
+- Within each 64-byte × 8-row GOB (`line = 0..7`), `row = (line & 3) * 16 + (line >> 2) * 128`, with the four 16-byte sectors at offsets `+0`, `+64`, `+256`, and `+320`.
+- Mip 0 was then decoded with `texture2ddecoder` according to each BRTI header format:
+  - `0x3206` → `ASTC 8×5 sRGB` (`Complete_Alb`, `Alb`, `Base_Alb` at `1536 × 3072`; `ED_Alb` at `864 × 384`)
+  - `0x2f01` → `ASTC 5×5 UNORM` LA-packed (`comp_sel = (R, A, 0, 1)` for `_Nrm` normal maps)
+  - `0x1d01` → `BC4 UNORM` (`_Rgh`, `_Cav`, `ED_Mtl`)
+  - `0x3806` / `0x3201` / `0x3101` / `0x3301` → `ASTC 10×10` / `8×5` / `6×6` / `8×6` (`Detail_*` & `Base_Mtl`)
+
+### 4. Extracting all 21 individual layers from `.bfres.zs` meshes
+Each story/quest element on the tapestry is rendered in-game as its own `.bfres.zs` polygon mesh (`FMDL` / `FVTX` / `FSHP`) layered on top of `Base_Alb`:
+- Vertex buffer (`FVTX`, stride 28 bytes): `_u0` (`unorm16 × 2`) provides exact UV coordinates into the `1536 × 3072` tapestry, and `_c0` (`unorm8 × 4`) stores **per-vertex alpha** (`255` inside, `0` on the outer border) for soft feathered blending.
+- Index buffer (`FSHP`, `uint16` triangles): every triangle was rasterized in UV space with barycentric alpha interpolation to generate pixel-accurate transparent RGBA layers.
+
+### 5. Ultra-HD `6144 × 12288` (75.5 MP) thread reconstruction (zero AI)
+- The native `1536 × 3072` albedo was scaled ×4 with Lanczos (`6144 × 12288`), and `768 × 768` tileable weave maps (`Detail_Alb`, `Detail_AO`, `Detail_Nrm`) were tiled **8 × 16** at **1:1 native pixel scale** (zero blur on the woven fibers).
+- Macro embroidery normals (`Complete_Nrm`, unpacked from `R`/`A` channels) were blended with `Detail_Nrm` in tangent space and shaded in linear RGB space before converting back to sRGB.
+- The `120 × 60 cm` desk mat (`14173 × 7087` px at exact **300 DPI**) was rendered with the same 1:1 weave pipeline and rotated 90° CCW.
+
+### 6. Exact-Weave Cross-Stitch Pattern (`400 × 800`, 85 DMC colors)
+- 2D FFT analysis showed `Detail_Alb` (`768 × 768`) contains **100 vertical stitches × 40 horizontal rows** per tile, and `Complete_Alb` (`1536 × 3072`) has **800 baked-in horizontal weave rows** (3.84 px/row).
+- The **Exact-Weave** pattern (`400 × 800` square stitches = 320,000 stitches) matches those 800 rows 1:1, mapping every stitch in perceptual **CIELAB** color space to the official 454-color **DMC embroidery floss** catalog (selecting the top 85 DMC colors for Exact-Weave, and 46 DMC colors for the `300 × 600` Standard version), then generating printable vector A4 PDF charts via ReportLab with 10×10 bold grids and 3-stitch page overlap.
+
+### Print dimensions summary
+- `6144 × 12288` px → **52 × 104 cm at 300 DPI** (or **104 × 208 cm at 150 DPI**)
+- `DeskMat_120x60cm_300DPI_14173x7087.png` → **120 × 60 cm at 300 DPI**
+- `CrossStitch 400 × 800` → **72.6 × 145.1 cm on 14ct Aida** / **40.6 × 81.3 cm on 25ct Evenweave**
 
 ---
 
