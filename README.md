@@ -38,6 +38,7 @@ All 62 individual layers, native originals, PBR maps, and the Reddit preview are
 | [`Layers_Cropped/`](Layers_Cropped/) | 21 | Up to `6002 × 1159` RGBA | The same 21 completed elements tightly cropped to each piece's exact bounding box (transparent PNG) |
 | [`Layers_InProgress/`](Layers_InProgress/) | 20 | `6144 × 12288` RGBA | All 20 unlocked/in-progress silhouette layers on a full aligned canvas with feathered transparency |
 | [`Print_and_Preview/`](Print_and_Preview/) | 2 | `14173 × 7087` & `6144 × 12288` | Horizontal `120 × 60 cm` (`1200 × 600 mm`) desk mat version at exact **300 DPI** (Great Deku Tree on the left → Ganon on the right) + `< 20 MB` high-quality JPEG preview |
+| [`CrossStitch_Pattern/`](CrossStitch_Pattern/) | 4 | `300 × 600` stitches (46 DMC colors) | **Printable 43-page A4 vector PDF cross-stitch pattern** (`OoT_Tapestry_CrossStitch_300x600_DMC.pdf`) with real DMC floss codes, symbol chart, 3-stitch page overlap, finished size chart (14ct–25ct), stitched mockup, 1px-per-stitch import PNG, and `DMC_Shopping_List.csv` |
 | [`Native_Originals/`](Native_Originals/) | 4 | `1536 × 3072` (`864 × 384` ED) | Untouched raw albedo textures extracted directly from mip 0 of the `.bntx.zs` files (unlit, no scaling) |
 | [`PBR_Maps/`](PBR_Maps/) | 16 | Native max | All original PBR textures (`_Nrm`, `_Rgh`, `_Mtl`, `_Cav`, and tileable `_Detail_*` weave maps) |
 
