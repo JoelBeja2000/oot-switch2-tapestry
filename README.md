@@ -39,7 +39,6 @@ All 62 individual layers, native originals, PBR maps, and the Reddit preview are
 | [`Layers_InProgress/`](Layers_InProgress/) | 20 | `6144 × 12288` RGBA | All 20 unlocked/in-progress silhouette layers on a full aligned canvas with feathered transparency |
 | [`Print_and_Preview/`](Print_and_Preview/) | 2 | `14173 × 7087` & `6144 × 12288` | Horizontal `120 × 60 cm` (`1200 × 600 mm`) desk mat version at exact **300 DPI** (Great Deku Tree on the left → Ganon on the right) + `< 20 MB` high-quality JPEG preview |
 | [`Gobelin_Tapestry_Pattern/`](Gobelin_Tapestry_Pattern/) | 4 | `1000 × 800` vertical stitches (`1:2.5`) | **Authentic 1:1 Game-Weave Gobelin Tapestry Pattern** (164-page A4 vector PDF with exact `1:2.5` vertical stitch cells matching `Detail_Alb`'s 100×40 weave geometry, **90 real DMC colors**, 800,000 stitches, `4000 × 8000` vertical-thread mockup, `1000 × 800` Jacquard loom file, and `DMC_Shopping_List_Gobelin_1000x800.csv`) |
-| [`CrossStitch_Pattern/`](CrossStitch_Pattern/) | 8 | `300 × 600` & `400 × 800` square stitches | Two printable A4 vector PDF square cross-stitch patterns for standard Aida fabric (**Standard `300 × 600`, 46 DMC colors, 43 pages** and **Exact-Row `400 × 800`, 85 DMC colors, 84 pages**) with mockups, 1px-per-stitch PNGs, and shopping list CSVs |
 | [`Native_Originals/`](Native_Originals/) | 4 | `1536 × 3072` (`864 × 384` ED) | Untouched raw albedo textures extracted directly from mip 0 of the `.bntx.zs` files (unlit, no scaling) |
 | [`PBR_Maps/`](PBR_Maps/) | 16 | Native max | All original PBR textures (`_Nrm`, `_Rgh`, `_Mtl`, `_Cav`, and tileable `_Detail_*` weave maps) |
 
@@ -105,14 +104,14 @@ Each story/quest element on the tapestry is rendered in-game as its own `.bfres.
 - Macro embroidery normals (`Complete_Nrm`, unpacked from `R`/`A` channels) were blended with `Detail_Nrm` in tangent space and shaded in linear RGB space before converting back to sRGB.
 - The `120 × 60 cm` desk mat (`14173 × 7087` px at exact **300 DPI**) was rendered with the same 1:1 weave pipeline and rotated 90° CCW.
 
-### 6. Exact-Weave Cross-Stitch Pattern (`400 × 800`, 85 DMC colors)
-- 2D FFT analysis showed `Detail_Alb` (`768 × 768`) contains **100 vertical stitches × 40 horizontal rows** per tile, and `Complete_Alb` (`1536 × 3072`) has **800 baked-in horizontal weave rows** (3.84 px/row).
-- The **Exact-Weave** pattern (`400 × 800` square stitches = 320,000 stitches) matches those 800 rows 1:1, mapping every stitch in perceptual **CIELAB** color space to the official 454-color **DMC embroidery floss** catalog (selecting the top 85 DMC colors for Exact-Weave, and 46 DMC colors for the `300 × 600` Standard version), then generating printable vector A4 PDF charts via ReportLab with 10×10 bold grids and 3-stitch page overlap.
+### 6. Authentic 1:1 Gobelin Tapestry Pattern (`1000 × 800`, `1:2.5` vertical weave, 90 DMC colors)
+- 2D FFT analysis showed `Detail_Alb` (`768 × 768`) contains **100 vertical stitches × 40 horizontal rows** per tile (`1 : 2.5` vertical Gobelin stitch geometry), and `Complete_Alb` (`1536 × 3072`) has **800 baked-in horizontal weave rows** (3.84 px/row).
+- Matching that exact geometry (`10 × 20` tiles) yields **`1000` vertical stitches wide × `800` horizontal rows tall** (`800,000` stitches; `1000×1 : 800×2.5 = 1 : 2` exact tapestry proportion). Every stitch was matched in perceptual **CIELAB** color space to the official 454-color **DMC** catalog (top 90 real DMC colors) and exported as a printable 164-page A4 vector PDF with exact `1:2.5` vertical cells (`1.76 × 4.40 mm`), 2-stitch overlap, a `4000 × 8000` vertical-thread mockup, and a `1000 × 800` Jacquard loom file.
 
-### Print dimensions summary
+### Print & weaving dimensions summary
 - `6144 × 12288` px → **52 × 104 cm at 300 DPI** (or **104 × 208 cm at 150 DPI**)
 - `DeskMat_120x60cm_300DPI_14173x7087.png` → **120 × 60 cm at 300 DPI**
-- `CrossStitch 400 × 800` → **72.6 × 145.1 cm on 14ct Aida** / **40.6 × 81.3 cm on 25ct Evenweave**
+- `Gobelin 1000 × 800 (1:2.5)` → **100 × 200 cm on a 10×4/cm Jacquard loom** / **66.7 × 133.3 cm on a 15×6/cm fine loom**
 
 ---
 
