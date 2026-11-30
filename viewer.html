@@ -6,36 +6,36 @@
 <title>OoT Switch 2 Tapestry Studio — 3D PBR Viewer | JoelBeja2000</title>
 <style>
   :root {
-    --canvas-bg: #f8f9fa;
-    --dot-color: rgba(0, 0, 0, 0.13);
-    --surface: rgba(255, 255, 255, 0.94);
-    --surface-hover: #f1f3f5;
-    --border: rgba(0, 0, 0, 0.09);
-    --shadow: 0 2px 10px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.12);
-    --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.14), 0 0 1px rgba(0, 0, 0, 0.12);
-    --text: #1b1b1f;
-    --muted: #6c727f;
-    --accent: #6965db;
-    --accent-soft: #e0dfff;
-    --accent-text: #4c48b8;
-    --gold-bg: #fef3c7;
-    --gold-text: #92400e;
+    --canvas-bg: #f6f1e7;
+    --dot-color: rgba(120, 92, 42, 0.18);
+    --surface: rgba(252, 248, 240, 0.95);
+    --surface-hover: #efe6d5;
+    --border: rgba(168, 132, 62, 0.28);
+    --shadow: 0 2px 12px rgba(45, 32, 12, 0.10), 0 0 1px rgba(168, 132, 62, 0.25);
+    --shadow-lg: 0 14px 38px rgba(45, 32, 12, 0.18), 0 0 1px rgba(168, 132, 62, 0.30);
+    --text: #1f1912;
+    --muted: #766754;
+    --accent: #b8872b;
+    --accent-soft: rgba(201, 155, 64, 0.20);
+    --accent-text: #7c5812;
+    --gold-bg: rgba(201, 155, 64, 0.22);
+    --gold-text: #7c5812;
   }
   body.dark {
-    --canvas-bg: #121214;
-    --dot-color: rgba(255, 255, 255, 0.10);
-    --surface: rgba(34, 34, 39, 0.94);
-    --surface-hover: #2d2d35;
-    --border: rgba(255, 255, 255, 0.10);
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 1px rgba(255, 255, 255, 0.10);
-    --shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.65), 0 0 1px rgba(255, 255, 255, 0.12);
-    --text: #f1f1f4;
-    --muted: #9a9aa6;
-    --accent: #7c78ec;
-    --accent-soft: rgba(124, 120, 236, 0.22);
-    --accent-text: #c6c4ff;
-    --gold-bg: rgba(229, 190, 103, 0.20);
-    --gold-text: #f3d27a;
+    --canvas-bg: #0c0a09;
+    --dot-color: rgba(229, 190, 103, 0.14);
+    --surface: rgba(20, 17, 15, 0.92);
+    --surface-hover: rgba(229, 190, 103, 0.11);
+    --border: rgba(212, 175, 95, 0.28);
+    --shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 1px rgba(229, 190, 103, 0.32);
+    --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.80), 0 0 1px rgba(229, 190, 103, 0.36);
+    --text: #f3ede2;
+    --muted: #a99e8d;
+    --accent: #e5be67;
+    --accent-soft: rgba(229, 190, 103, 0.22);
+    --accent-text: #f6d887;
+    --gold-bg: rgba(229, 190, 103, 0.24);
+    --gold-text: #f6d887;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -159,10 +159,12 @@
     font-weight: 600; opacity: 0.75;
   }
   .tool-btn.primary {
-    background: var(--accent); color: #fff; font-weight: 600;
+    background: linear-gradient(135deg, #d6a847, #a47624);
+    color: #110d07; font-weight: 700;
+    border: 1px solid #f0cf80;
     padding: 0 14px;
   }
-  .tool-btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+  .tool-btn.primary:hover { filter: brightness(1.1); background: linear-gradient(135deg, #d6a847, #a47624); }
 
   .zoom-val {
     min-width: 52px; text-align: center; font-size: 12.5px; font-weight: 600;
