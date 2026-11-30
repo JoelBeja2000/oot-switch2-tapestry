@@ -55,13 +55,11 @@
 
     .card-wrap {
       transform-style: preserve-3d;
-      transition: transform 0.04s linear;
-      will-change: transform;
     }
 
     .card {
       position: relative;
-      width: min(44vh, 420px);
+      width: 420px;
       aspect-ratio: 1 / 2;
       border-radius: 10px;
       overflow: hidden;
@@ -352,10 +350,18 @@
       <div class="status" id="status">Loading Switch 2 PBR textures &amp; 21 zone masks…</div>
 
       <div class="section">
-        <div class="section-label">Camera Mode (Canva-style)</div>
+        <div class="section-label">Camera &amp; Live GPU Quality</div>
         <div class="btn-grid">
           <button id="modePan" class="active" onclick="setDragMode('pan')">✋ Pan / Move</button>
           <button id="modeRot" onclick="setDragMode('rotate')">🔄 Rotate 3D</button>
+        </div>
+        <div class="row">
+          <label for="liveQuality">Live Render Quality</label>
+          <select id="liveQuality" onchange="setLiveQuality()" style="background:#1c1713;color:#f3ede2;border:1px solid rgba(212,175,95,0.35);border-radius:5px;padding:4px 6px;font-size:11.5px;">
+            <option value="1536x3072">Standard (1536×3072)</option>
+            <option value="3072x6144" selected>High (3072×6144 — 2×)</option>
+            <option value="6144x12288">Ultra (6144×12288 — 75.5 MP)</option>
+          </select>
         </div>
       </div>
 
@@ -813,8 +819,21 @@ void main() {
     const stage = document.getElementById('stage');
     const lightDot = document.getElementById('lightDot');
 
+    function setLiveQuality() {
+      const [qw, qh] = document.getElementById('liveQuality').value.split('x').map(Number);
+      const maxDim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+      const tw = Math.min(qw, maxDim), th = Math.min(qh, maxDim);
+      canvas.width = tw;
+      canvas.height = th;
+      render();
+      statusEl.innerHTML = `✅ <b>Live Quality: ${tw}×${th}</b> — 21 zones + 12 PBR maps active`;
+    }
+
     function updateTransform() {
-      cardWrap.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
+      // Scale actual CSS layout width so Chrome renders full WebGL pixels 1:1 without CSS zoom blur!
+      const baseW = Math.min(window.innerHeight * 0.44, 420);
+      card.style.width = Math.round(baseW * state.zoom) + 'px';
+      cardWrap.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
     }
 
     function render() {
@@ -941,8 +960,8 @@ void main() {
           loadPackedMask(3), loadPackedMask(4), loadPackedMask(5), loadPackedMask(6),
         ]);
         state.ready = true;
+        setLiveQuality();
         rebuildZoneBlend();
-        statusEl.innerHTML = '✅ <b>All 21 zones + 12 PBR maps active</b> — click any zone or export up to 6144×12288 PNG!';
       } catch (err) {
         statusEl.innerHTML = '⚠️ Open via local server (<code>python -m http.server</code>) or GitHub Pages (browser blocks <code>file://</code> textures).';
       }
