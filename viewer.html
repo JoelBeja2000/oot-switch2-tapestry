@@ -339,8 +339,7 @@
         </div>
       </div>
       <div class="hint">
-        <b>Click</b> to place &amp; lock spotlight &nbsp;•&nbsp; <b>Drag</b> to rotate 3D &nbsp;•&nbsp; <b>Scroll</b> to
-        zoom
+        <b>Click</b> lock light &nbsp;•&nbsp; <b>Left-drag</b> pan / rotate &nbsp;•&nbsp; <b>Right/Middle-drag</b> pan anywhere &nbsp;•&nbsp; <b>Scroll</b> zoom to cursor (up to 8×)
       </div>
     </div>
 
@@ -351,6 +350,14 @@
       </div>
 
       <div class="status" id="status">Loading Switch 2 PBR textures &amp; 21 zone masks…</div>
+
+      <div class="section">
+        <div class="section-label">Camera Mode (Canva-style)</div>
+        <div class="btn-grid">
+          <button id="modePan" class="active" onclick="setDragMode('pan')">✋ Pan / Move</button>
+          <button id="modeRot" onclick="setDragMode('rotate')">🔄 Rotate 3D</button>
+        </div>
+      </div>
 
       <div class="section">
         <div class="section-label">Individual Zones (21) — Click to Toggle</div>
@@ -716,12 +723,21 @@ void main() {
     }
 
     const state = {
-      rotX: 8, rotY: -12, zoom: 1.0,
+      rotX: 0, rotY: 0, zoom: 1.0,
+      panX: 0, panY: 0,
+      dragMode: 'pan',
+      spaceDown: false,
       lx: 0.35, ly: 0.32,
       movingLight: true,
-      dragging: false, movedDist: 0, lastX: 0, lastY: 0,
+      dragging: false, dragAction: 'pan', movedDist: 0, lastX: 0, lastY: 0,
       ready: false
     };
+
+    function setDragMode(m) {
+      state.dragMode = m;
+      document.getElementById('modePan').classList.toggle('active', m === 'pan');
+      document.getElementById('modeRot').classList.toggle('active', m === 'rotate');
+    }
 
     function updateLightBtn() {
       const btn = document.getElementById('moveLightBtn');
@@ -761,6 +777,7 @@ void main() {
 
     function resetView() {
       state.rotX = 0; state.rotY = 0; state.zoom = 1.0;
+      state.panX = 0; state.panY = 0;
       updateTransform();
       render();
     }
@@ -797,7 +814,7 @@ void main() {
     const lightDot = document.getElementById('lightDot');
 
     function updateTransform() {
-      cardWrap.style.transform = `scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
+      cardWrap.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
     }
 
     function render() {
@@ -838,11 +855,15 @@ void main() {
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
+    window.addEventListener('keydown', e => { if (e.code === 'Space') state.spaceDown = true; });
+    window.addEventListener('keyup',   e => { if (e.code === 'Space') state.spaceDown = false; });
+
     stage.addEventListener('contextmenu', e => e.preventDefault());
     stage.addEventListener('pointerdown', e => {
       state.dragging = true;
       state.movedDist = 0;
       state.lastX = e.clientX; state.lastY = e.clientY;
+      state.dragAction = (e.button === 1 || e.button === 2 || state.spaceDown) ? 'pan' : state.dragMode;
       stage.setPointerCapture(e.pointerId);
     });
     stage.addEventListener('pointermove', e => {
@@ -854,8 +875,13 @@ void main() {
         const dy = e.clientY - state.lastY;
         state.movedDist += Math.hypot(dx, dy);
         if (state.movedDist > 5) {
-          state.rotY = Math.max(-75, Math.min(75, state.rotY + dx * 0.45));
-          state.rotX = Math.max(-75, Math.min(75, state.rotX - dy * 0.45));
+          if (state.dragAction === 'pan') {
+            state.panX += dx;
+            state.panY += dy;
+          } else {
+            state.rotY = Math.max(-75, Math.min(75, state.rotY + dx * 0.45));
+            state.rotX = Math.max(-75, Math.min(75, state.rotX - dy * 0.45));
+          }
           updateTransform();
         }
         state.lastX = e.clientX; state.lastY = e.clientY;
@@ -878,7 +904,16 @@ void main() {
     });
     stage.addEventListener('wheel', e => {
       e.preventDefault();
-      state.zoom = Math.max(0.55, Math.min(2.6, state.zoom - e.deltaY * 0.001));
+      const srect = stage.getBoundingClientRect();
+      const mx = e.clientX - (srect.left + srect.width / 2);
+      const my = e.clientY - (srect.top + srect.height / 2);
+      const oldZoom = state.zoom;
+      const factor = Math.exp(-e.deltaY * 0.0014);
+      const newZoom = Math.max(0.35, Math.min(8.0, oldZoom * factor));
+      const ratio = newZoom / oldZoom;
+      state.panX = mx - (mx - state.panX) * ratio;
+      state.panY = my - (my - state.panY) * ratio;
+      state.zoom = newZoom;
       updateTransform();
     }, { passive: false });
 
