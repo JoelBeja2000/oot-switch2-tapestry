@@ -60,7 +60,51 @@
   .stage.mode-rotate { cursor: move; }
   .stage:active { cursor: grabbing; }
 
-  .card-wrap { transform-style: preserve-3d; }
+  .card-wrap {
+    position: relative;
+    transform-style: preserve-3d;
+  }
+
+  .star-patch {
+    position: absolute;
+    top: 14%;
+    left: calc(100% + 26px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    z-index: 8;
+    animation: patchFloat 3.6s ease-in-out infinite;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65));
+  }
+  .star-patch:hover {
+    filter: drop-shadow(0 14px 28px rgba(229, 190, 103, 0.55));
+    transform: scale(1.10) rotate(-4deg);
+  }
+  .star-patch img {
+    width: 92px;
+    height: 92px;
+    display: block;
+    pointer-events: none;
+  }
+  .star-patch-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: var(--shadow);
+  }
+  @keyframes patchFloat {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-8px) rotate(2deg); }
+  }
   .card {
     position: relative;
     width: 420px;
@@ -281,6 +325,12 @@
         <canvas id="gl" width="3072" height="6144"></canvas>
         <div class="light-dot" id="lightDot"></div>
       </div>
+      <a class="star-patch" href="https://github.com/JoelBeja2000/oot-switch2-tapestry" target="_blank" rel="noopener"
+         title="Give a Star on GitHub — JoelBeja2000"
+         onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+        <img src="PBR_Maps/StarPatch_Embroidered.png" alt="Star on GitHub" />
+        <span class="star-patch-lbl">Star on GitHub</span>
+      </a>
     </div>
   </div>
 
