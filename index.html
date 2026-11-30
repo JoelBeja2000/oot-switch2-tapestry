@@ -265,9 +265,18 @@
     border-radius: 6px; background: transparent; cursor: pointer;
   }
   select {
-    background: var(--surface-hover); color: var(--text);
+    background-color: #f6f1e7; color: #1f1912;
     border: 1px solid var(--border); border-radius: 7px;
     padding: 6px 8px; font-size: 12px; width: 100%; cursor: pointer;
+    color-scheme: light;
+  }
+  select option {
+    background-color: #f6f1e7; color: #1f1912;
+  }
+  body.dark select,
+  body.dark select option {
+    background-color: #1b1713; color: #f3ede2;
+    color-scheme: dark;
   }
 
   .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
