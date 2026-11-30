@@ -644,8 +644,8 @@ void main() {
           ctx.drawImage(img, 0, 0, MASK_W, MASK_H);
           const data = ctx.getImageData(0, 0, MASK_W, MASK_H).data;
           const npix = MASK_W * MASK_H;
-          for (let c = 0; c < 4; c++) {
-            const zi = groupIdx * 4 + c;
+          for (let c = 0; c < 3; c++) {
+            const zi = groupIdx * 3 + c;
             if (zi >= ZONES.length) break;
             const plane = new Uint8Array(npix);
             for (let p = 0; p < npix; p++) plane[p] = data[p * 4 + c];
@@ -903,7 +903,7 @@ void main() {
           loadTex(10, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Nrm.png', true),
           loadTex(11, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_AO.png', true),
           loadPackedMask(0), loadPackedMask(1), loadPackedMask(2),
-          loadPackedMask(3), loadPackedMask(4), loadPackedMask(5),
+          loadPackedMask(3), loadPackedMask(4), loadPackedMask(5), loadPackedMask(6),
         ]);
         state.ready = true;
         rebuildZoneBlend();
