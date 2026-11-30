@@ -193,7 +193,7 @@
   #menuPopover { top: 64px; left: 14px; width: 270px; }
   #lightPopover { top: 68px; left: 14px; width: 276px; }
   #zonesPopover { top: 68px; right: 14px; width: 290px; }
-  #exportPopover { top: 64px; right: 14px; width: 250px; }
+  #exportPopover { top: 64px; right: 14px; width: 310px; }
 
   .pop-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -418,21 +418,81 @@
     <div class="zone-list" id="zoneList"></div>
   </div>
 
-  <!-- Popover: Export PNG -->
+  <!-- Popover: Export PNG / Custom cm Print (Desk Mat, Rug, Blanket) -->
   <div class="popover" id="exportPopover">
     <div class="pop-head">
-      <span>Export Custom Render</span>
+      <span>Custom Print Export (cm)</span>
       <button class="pop-close" onclick="closePops()">×</button>
     </div>
     <div class="field">
-      <div class="field-row"><label>PNG Resolution</label></div>
-      <select id="exportRes">
-        <option value="1536x3072">1536 × 3072 (Native)</option>
-        <option value="3072x6144">3072 × 6144 (2× HD)</option>
-        <option value="6144x12288" selected>6144 × 12288 (4× Ultra-HD 75.5 MP)</option>
+      <div class="field-row"><label>Product Preset</label></div>
+      <select id="printPreset" onchange="applyPrintPreset()">
+        <option value="52,104,V,300">Original Tapestry — 52 × 104 cm (1:2)</option>
+        <option value="120,60,H,300" selected>Desk Mat XXL — 120 × 60 cm (1200×600 mm)</option>
+        <option value="100,50,H,300">Desk Mat XL — 100 × 50 cm (1000×500 mm)</option>
+        <option value="90,40,H,300">Desk Mat Wide — 90 × 40 cm (900×400 mm)</option>
+        <option value="80,30,H,300">Desk Mat Slim — 80 × 30 cm (800×300 mm)</option>
+        <option value="100,200,V,150">Wall Tapestry / Rug — 100 × 200 cm</option>
+        <option value="130,180,V,150">Throw Blanket — 130 × 180 cm</option>
+        <option value="150,200,V,150">Large Blanket — 150 × 200 cm</option>
+        <option value="custom">Custom Size (enter cm below)</option>
       </select>
     </div>
-    <button class="tool-btn primary" id="saveBtn" onclick="savePNG()" style="width:100%;">⬇ Render &amp; Save PNG</button>
+    <div class="chip-grid">
+      <div class="field">
+        <div class="field-row"><label>Width (cm)</label></div>
+        <input type="number" id="cmW" value="120" min="10" max="400" step="1" oninput="updatePrintInfo()" style="background:var(--surface-hover);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:12.5px;width:100%;" />
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Height (cm)</label></div>
+        <input type="number" id="cmH" value="60" min="10" max="400" step="1" oninput="updatePrintInfo()" style="background:var(--surface-hover);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:12.5px;width:100%;" />
+      </div>
+    </div>
+    <div class="chip-grid">
+      <div class="field">
+        <div class="field-row"><label>Orientation</label></div>
+        <select id="printOrient" onchange="updatePrintInfo()">
+          <option value="H" selected>Horizontal (90°)</option>
+          <option value="V">Vertical (1:2)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>DPI</label></div>
+        <select id="printDpi" onchange="updatePrintInfo()">
+          <option value="300" selected>300 DPI (Ultra)</option>
+          <option value="200">200 DPI (High)</option>
+          <option value="150">150 DPI (Blanket)</option>
+        </select>
+      </div>
+    </div>
+    <div class="chip-grid">
+      <div class="field">
+        <div class="field-row"><label>Fit Mode</label></div>
+        <select id="printFit" onchange="updatePrintInfo()">
+          <option value="contain" selected>Fit (No Crop)</option>
+          <option value="cover">Fill (Crop Edges)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Format</label></div>
+        <select id="printFmt">
+          <option value="image/jpeg" selected>JPG 96% (Print)</option>
+          <option value="image/png">PNG (Lossless)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <label for="printBleed">+10 mm Stitch Bleed Border</label>
+      <input type="checkbox" id="printBleed" checked onchange="updatePrintInfo()" />
+    </div>
+    <div class="field-row">
+      <label for="printSublim">Sublimation Fabric Boost (+8%)</label>
+      <input type="checkbox" id="printSublim" checked />
+    </div>
+    <div id="printInfo" style="font-size:11px;color:var(--muted);background:var(--surface-hover);padding:7px 9px;border-radius:7px;line-height:1.4;">
+      Output: 14409 × 7323 px (300 DPI, incl. 10 mm bleed)
+    </div>
+    <button class="tool-btn primary" id="saveBtn" onclick="saveCustomPrint()" style="width:100%;">⬇ Render &amp; Download</button>
   </div>
 
 <script>
@@ -790,29 +850,108 @@ function applyPreset(name) {
   render();
 }
 
-function savePNG() {
+function applyPrintPreset() {
+  const v = document.getElementById('printPreset').value;
+  if (v === 'custom') return;
+  const [w, h, orient, dpi] = v.split(',');
+  document.getElementById('cmW').value = w;
+  document.getElementById('cmH').value = h;
+  document.getElementById('printOrient').value = orient;
+  document.getElementById('printDpi').value = dpi;
+  updatePrintInfo();
+}
+
+function getPrintPixels() {
+  const cmW = Math.max(10, parseFloat(document.getElementById('cmW').value) || 120);
+  const cmH = Math.max(10, parseFloat(document.getElementById('cmH').value) || 60);
+  const dpi = parseInt(document.getElementById('printDpi').value, 10) || 300;
+  const bleedCm = document.getElementById('printBleed').checked ? 1.0 : 0.0; // 10 mm per side
+  let outW = Math.round(((cmW + bleedCm * 2) / 2.54) * dpi);
+  let outH = Math.round(((cmH + bleedCm * 2) / 2.54) * dpi);
+  let bleedPx = Math.round((bleedCm / 2.54) * dpi);
+  // Keep within safe browser 2D canvas max dimension (14800 px)
+  const MAX_CANVAS = 14800;
+  const scale = Math.min(1.0, MAX_CANVAS / Math.max(outW, outH));
+  outW = Math.round(outW * scale);
+  outH = Math.round(outH * scale);
+  bleedPx = Math.round(bleedPx * scale);
+  const effDpi = Math.round(dpi * scale);
+  return { cmW, cmH, outW, outH, bleedPx, effDpi };
+}
+
+function updatePrintInfo() {
+  const { cmW, cmH, outW, outH, bleedPx, effDpi } = getPrintPixels();
+  const bleedTxt = bleedPx > 0 ? `incl. 10 mm bleed` : `no bleed`;
+  document.getElementById('printInfo').textContent =
+    `Output: ${outW} × ${outH} px (${effDpi} DPI, ${cmW}×${cmH} cm, ${bleedTxt})`;
+}
+
+function saveCustomPrint() {
   const btn = document.getElementById('saveBtn');
-  const [ew, eh] = document.getElementById('exportRes').value.split('x').map(Number);
-  const maxDim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
-  const tw = Math.min(ew, maxDim), th = Math.min(eh, maxDim);
-  btn.textContent = `Rendering ${tw}×${th}…`;
+  const { cmW, cmH, outW, outH, bleedPx, effDpi } = getPrintPixels();
+  const orient = document.getElementById('printOrient').value;
+  const fit = document.getElementById('printFit').value;
+  const fmt = document.getElementById('printFmt').value;
+  const sublim = document.getElementById('printSublim').checked;
+
+  btn.textContent = `Rendering ${outW}×${outH}…`;
   btn.disabled = true;
+
   setTimeout(() => {
     const prevW = canvas.width, prevH = canvas.height;
-    canvas.width = tw; canvas.height = th;
+    // Render WebGL tapestry at high resolution (up to 6144x12288 or GPU limit)
+    const maxDim = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), 12288);
+    const glH = Math.min(maxDim, Math.max(3072, orient === 'H' ? outW : outH));
+    const glW = Math.round(glH / 2);
+    canvas.width = glW; canvas.height = glH;
     render();
-    canvas.toBlob(blob => {
+
+    // Compose onto print-sized 2D canvas with orientation, fit/cover, bleed & sublimation boost
+    const outC = document.createElement('canvas');
+    outC.width = outW; outC.height = outH;
+    const ctx = outC.getContext('2d');
+    // Match tapestry crimson border background for Fit padding / bleed
+    ctx.fillStyle = '#4c2019';
+    ctx.fillRect(0, 0, outW, outH);
+
+    if (sublim) {
+      ctx.filter = 'brightness(1.08) saturate(1.12)';
+    }
+
+    const innerW = outW - bleedPx * 2;
+    const innerH = outH - bleedPx * 2;
+    const srcW = (orient === 'H') ? glH : glW;
+    const srcH = (orient === 'H') ? glW : glH;
+    const scale = (fit === 'cover')
+      ? Math.max(innerW / srcW, innerH / srcH)
+      : Math.min(innerW / srcW, innerH / srcH);
+    const drawW = srcW * scale;
+    const drawH = srcH * scale;
+
+    ctx.save();
+    ctx.translate(outW / 2, outH / 2);
+    if (orient === 'H') {
+      ctx.rotate(-Math.PI / 2);
+      ctx.drawImage(canvas, -drawH / 2, -drawW / 2, drawH, drawW);
+    } else {
+      ctx.drawImage(canvas, -drawW / 2, -drawH / 2, drawW, drawH);
+    }
+    ctx.restore();
+
+    const ext = fmt === 'image/png' ? 'png' : 'jpg';
+    const q = fmt === 'image/png' ? undefined : 0.96;
+    outC.toBlob(blob => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.download = `OoT_Tapestry_Custom_${tw}x${th}.png`;
+      a.download = `OoT_Tapestry_${cmW}x${cmH}cm_${effDpi}DPI.${ext}`;
       a.href = url; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setTimeout(() => URL.revokeObjectURL(url), 6000);
       canvas.width = prevW; canvas.height = prevH;
       render();
-      btn.textContent = '⬇ Render & Save PNG';
+      btn.textContent = '⬇ Render & Download';
       btn.disabled = false;
-    }, 'image/png');
-  }, 50);
+    }, fmt, q);
+  }, 60);
 }
 
 function render() {
@@ -926,6 +1065,7 @@ document.querySelectorAll('input').forEach(el => el.addEventListener('input', re
 async function boot() {
   buildZoneUI();
   updateLightBtn();
+  updatePrintInfo();
   updateTransform();
   initZoneBlendTex();
   try {
