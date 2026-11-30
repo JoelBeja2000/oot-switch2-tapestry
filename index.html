@@ -167,7 +167,7 @@
       </div>
     </div>
     <div class="hint">
-      <b>Drag</b> to rotate 3D &nbsp;•&nbsp; <b>Shift + Drag</b> (or right-click) to move spotlight &nbsp;•&nbsp; <b>Scroll</b> to zoom
+      <b>Click</b> to place &amp; lock spotlight &nbsp;•&nbsp; <b>Drag</b> to rotate 3D &nbsp;•&nbsp; <b>Scroll</b> to zoom
     </div>
   </div>
 
@@ -200,10 +200,7 @@
 
     <div class="section">
       <div class="section-label">Real-Time Spotlight</div>
-      <div class="toggle-row">
-        <label for="followMouse">Spotlight follows cursor</label>
-        <input type="checkbox" id="followMouse" checked />
-      </div>
+      <button id="moveLightBtn" class="active" onclick="toggleMoveLight()">🔦 Moving Light — Click card to lock</button>
       <div class="toggle-row">
         <label for="showDot">Show light indicator</label>
         <input type="checkbox" id="showDot" checked />
@@ -419,9 +416,26 @@ const VARIANTS = {
 const state = {
   rotX: 8, rotY: -12, zoom: 1.0,
   lx: 0.35, ly: 0.32,
-  dragging: false, dragLight: false, lastX: 0, lastY: 0,
+  movingLight: true,
+  dragging: false, movedDist: 0, lastX: 0, lastY: 0,
   ready: false
 };
+
+function updateLightBtn() {
+  const btn = document.getElementById('moveLightBtn');
+  if (state.movingLight) {
+    btn.classList.add('active');
+    btn.textContent = '🔦 Moving Light — Click card to lock';
+  } else {
+    btn.classList.remove('active');
+    btn.textContent = '🔒 Light Locked — Move Spotlight';
+  }
+}
+
+function toggleMoveLight() {
+  state.movingLight = !state.movingLight;
+  updateLightBtn();
+}
 
 const uniforms = ['u_alb','u_nrm','u_rgh','u_mtl','u_cav','u_detAlb','u_detNrm','u_detAO'];
 uniforms.forEach((u, i) => gl.uniform1i(gl.getUniformLocation(prog, u), i));
@@ -540,7 +554,7 @@ function render() {
 stage.addEventListener('contextmenu', e => e.preventDefault());
 stage.addEventListener('pointerdown', e => {
   state.dragging = true;
-  state.dragLight = e.shiftKey || e.button === 2;
+  state.movedDist = 0;
   state.lastX = e.clientX; state.lastY = e.clientY;
   stage.setPointerCapture(e.pointerId);
 });
@@ -549,23 +563,32 @@ stage.addEventListener('pointermove', e => {
   const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
   const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
   if (state.dragging) {
-    if (state.dragLight) {
-      state.lx = nx; state.ly = ny;
-    } else {
-      const dx = e.clientX - state.lastX;
-      const dy = e.clientY - state.lastY;
+    const dx = e.clientX - state.lastX;
+    const dy = e.clientY - state.lastY;
+    state.movedDist += Math.hypot(dx, dy);
+    if (state.movedDist > 5) {
       state.rotY = Math.max(-75, Math.min(75, state.rotY + dx * 0.45));
       state.rotX = Math.max(-75, Math.min(75, state.rotX - dy * 0.45));
-      state.lastX = e.clientX; state.lastY = e.clientY;
       updateTransform();
     }
+    state.lastX = e.clientX; state.lastY = e.clientY;
     render();
-  } else if (document.getElementById('followMouse').checked) {
+  } else if (state.movingLight) {
     state.lx = nx; state.ly = ny;
     render();
   }
 });
-stage.addEventListener('pointerup', () => { state.dragging = false; });
+stage.addEventListener('pointerup', e => {
+  if (state.dragging && state.movedDist <= 5 && state.movingLight) {
+    const rect = card.getBoundingClientRect();
+    state.lx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    state.ly = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    state.movingLight = false;
+    updateLightBtn();
+    render();
+  }
+  state.dragging = false;
+});
 stage.addEventListener('wheel', e => {
   e.preventDefault();
   state.zoom = Math.max(0.55, Math.min(2.6, state.zoom - e.deltaY * 0.001));
