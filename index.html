@@ -1,325 +1,489 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ocarina of Time (Switch 2) — Interactive 3D PBR Tapestry Card | JoelBeja2000</title>
-<style>
-  :root {
-    --bg: #0c0a09;
-    --panel: rgba(20, 17, 15, 0.90);
-    --border: rgba(212, 175, 95, 0.28);
-    --gold: #e5be67;
-    --text: #f3ede2;
-    --muted: #a99e8d;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: radial-gradient(circle at 50% 35%, #1c1612 0%, #090706 75%);
-    color: var(--text);
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    user-select: none;
-  }
-  .layout { display: flex; width: 100%; height: 100%; }
-  .stage {
-    flex: 1; position: relative;
-    display: flex; align-items: center; justify-content: center;
-    perspective: 1400px;
-    overflow: hidden;
-    cursor: grab;
-  }
-  .stage:active { cursor: grabbing; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ocarina of Time (Switch 2) — Interactive 3D PBR Tapestry Card | JoelBeja2000</title>
+  <style>
+    :root {
+      --bg: #0c0a09;
+      --panel: rgba(20, 17, 15, 0.90);
+      --border: rgba(212, 175, 95, 0.28);
+      --gold: #e5be67;
+      --text: #f3ede2;
+      --muted: #a99e8d;
+    }
 
-  .card-wrap {
-    transform-style: preserve-3d;
-    transition: transform 0.04s linear;
-    will-change: transform;
-  }
-  .card {
-    position: relative;
-    width: min(44vh, 420px);
-    aspect-ratio: 1 / 2;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow:
-      0 30px 70px rgba(0, 0, 0, 0.85),
-      0 0 0 1px rgba(229, 190, 103, 0.35),
-      inset 0 0 24px rgba(0, 0, 0, 0.5);
-    background: #1a1410;
-    transform-style: preserve-3d;
-  }
-  canvas#gl { width: 100%; height: 100%; display: block; }
-  .light-dot {
-    position: absolute;
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    pointer-events: none;
-    transform: translate(-50%, -50%);
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 0 18px 6px rgba(255, 215, 130, 0.85);
-    opacity: 0.85;
-    z-index: 5;
-  }
-  .hint {
-    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-    background: rgba(15, 12, 10, 0.78);
-    border: 1px solid var(--border);
-    padding: 7px 14px; border-radius: 999px;
-    font-size: 12px; color: var(--muted);
-    pointer-events: none; white-space: nowrap;
-  }
-  .hint b { color: var(--gold); font-weight: 600; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  .sidebar {
-    width: 330px; height: 100%;
-    background: var(--panel);
-    border-left: 1px solid var(--border);
-    padding: 16px 15px;
-    overflow-y: auto;
-    backdrop-filter: blur(12px);
-    display: flex; flex-direction: column; gap: 13px;
-    z-index: 10;
-  }
-  .title { font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px; }
-  .subtitle { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-  .section {
-    border-top: 1px solid rgba(255,255,255,0.08);
-    padding-top: 11px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .section-label {
-    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
-    color: var(--gold); font-weight: 600;
-  }
-  .row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 12.5px;
-  }
-  .row label { color: #d8cfc0; flex: 1; }
-  .row span.val { color: var(--gold); font-variant-numeric: tabular-nums; font-size: 11.5px; min-width: 36px; text-align: right; }
-  input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
-  input[type="color"] {
-    width: 38px; height: 24px; border: 1px solid var(--border);
-    background: transparent; border-radius: 4px; cursor: pointer;
-  }
-  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  button {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  button:hover { border-color: var(--gold); background: rgba(229, 190, 103, 0.12); }
-  button.active {
-    background: rgba(229, 190, 103, 0.22);
-    border-color: var(--gold);
-    color: #fff;
-    font-weight: 600;
-  }
-  button.primary {
-    background: linear-gradient(135deg, #c99b40, #9d7123);
-    border-color: #f0cf80; color: #110d07; font-weight: 700;
-    padding: 8px 12px;
-  }
-  button.primary:hover { filter: brightness(1.1); }
-  .toggle-row {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 12.5px; color: #d8cfc0;
-  }
-  .status {
-    font-size: 11.5px; color: var(--muted);
-    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08);
-    padding: 7px 9px; border-radius: 6px; line-height: 1.4;
-  }
-  .zone-list {
-    display: flex; flex-direction: column; gap: 4px;
-    max-height: 230px; overflow-y: auto; padding-right: 3px;
-  }
-  .zone-item {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 5px 8px; border-radius: 5px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    font-size: 11.5px; cursor: pointer;
-    transition: background 0.12s, border-color 0.12s;
-  }
-  .zone-item:hover { background: rgba(229,190,103,0.10); border-color: rgba(229,190,103,0.45); }
-  .badge {
-    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
-    text-transform: uppercase; letter-spacing: 0.4px;
-  }
-  .badge.st-2 { background: rgba(229, 190, 103, 0.25); color: #f6d887; border: 1px solid rgba(229,190,103,0.5); }
-  .badge.st-1 { background: rgba(110, 165, 255, 0.20); color: #9fc4ff; border: 1px solid rgba(110,165,255,0.45); }
-  .badge.st-0 { background: rgba(255, 255, 255, 0.08); color: #9a9186; border: 1px solid rgba(255,255,255,0.16); }
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1c1612 0%, #090706 75%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      user-select: none;
+    }
 
-  @media (max-width: 780px) {
-    .layout { flex-direction: column; }
-    .sidebar { width: 100%; height: 45%; border-left: none; border-top: 1px solid var(--border); }
-    .card { width: min(35vh, 250px); }
-  }
-</style>
+    .layout {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    .stage:active {
+      cursor: grabbing;
+    }
+
+    .card-wrap {
+      transform-style: preserve-3d;
+      transition: transform 0.04s linear;
+      will-change: transform;
+    }
+
+    .card {
+      position: relative;
+      width: min(44vh, 420px);
+      aspect-ratio: 1 / 2;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(229, 190, 103, 0.35),
+        inset 0 0 24px rgba(0, 0, 0, 0.5);
+      background: #1a1410;
+      transform-style: preserve-3d;
+    }
+
+    canvas#gl {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .light-dot {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 18px 6px rgba(255, 215, 130, 0.85);
+      opacity: 0.85;
+      z-index: 5;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 12, 10, 0.78);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .hint b {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .sidebar {
+      width: 330px;
+      height: 100%;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 16px 15px;
+      overflow-y: auto;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      z-index: 10;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .section {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .row label {
+      color: #d8cfc0;
+      flex: 1;
+    }
+
+    .row span.val {
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      width: 38px;
+      height: 24px;
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--gold);
+      background: rgba(229, 190, 103, 0.12);
+    }
+
+    button.active {
+      background: rgba(229, 190, 103, 0.22);
+      border-color: var(--gold);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #c99b40, #9d7123);
+      border-color: #f0cf80;
+      color: #110d07;
+      font-weight: 700;
+      padding: 8px 12px;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #d8cfc0;
+    }
+
+    .status {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 9px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+
+    .zone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .zone-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .zone-item:hover {
+      background: rgba(229, 190, 103, 0.10);
+      border-color: rgba(229, 190, 103, 0.45);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge.st-2 {
+      background: rgba(229, 190, 103, 0.25);
+      color: #f6d887;
+      border: 1px solid rgba(229, 190, 103, 0.5);
+    }
+
+    .badge.st-1 {
+      background: rgba(110, 165, 255, 0.20);
+      color: #9fc4ff;
+      border: 1px solid rgba(110, 165, 255, 0.45);
+    }
+
+    .badge.st-0 {
+      background: rgba(255, 255, 255, 0.08);
+      color: #9a9186;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    @media (max-width: 780px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: 45%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .card {
+        width: min(35vh, 250px);
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div class="layout">
-  <div class="stage" id="stage">
-    <div class="card-wrap" id="cardWrap">
-      <div class="card" id="card">
-        <canvas id="gl" width="1536" height="3072"></canvas>
-        <div class="light-dot" id="lightDot"></div>
+  <div class="layout">
+    <div class="stage" id="stage">
+      <div class="card-wrap" id="cardWrap">
+        <div class="card" id="card">
+          <canvas id="gl" width="1536" height="3072"></canvas>
+          <div class="light-dot" id="lightDot"></div>
+        </div>
+      </div>
+      <div class="hint">
+        <b>Click</b> to place &amp; lock spotlight &nbsp;•&nbsp; <b>Drag</b> to rotate 3D &nbsp;•&nbsp; <b>Scroll</b> to
+        zoom
       </div>
     </div>
-    <div class="hint">
-      <b>Click</b> lock light &nbsp;•&nbsp; <b>Left-drag</b> rotate / pan &nbsp;•&nbsp; <b>Right/Middle-drag</b> pan anywhere &nbsp;•&nbsp; <b>Scroll</b> zoom to cursor
-    </div>
+
+    <aside class="sidebar">
+      <div>
+        <div class="title">OoT Switch 2 — 3D PBR Tapestry</div>
+        <div class="subtitle">Interactive 21-Zone Builder + Real-Time PBR • by JoelBeja2000</div>
+      </div>
+
+      <div class="status" id="status">Loading Switch 2 PBR textures &amp; 21 zone masks…</div>
+
+      <div class="section">
+        <div class="section-label">Individual Zones (21) — Click to Toggle</div>
+        <div class="btn-grid-3">
+          <button onclick="setAllZones(2)">All Complete</button>
+          <button onclick="setAllZones(1)">All Silhouette</button>
+          <button onclick="setAllZones(0)">All Empty</button>
+        </div>
+        <div class="zone-list" id="zoneList"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Real-Time Spotlight</div>
+        <button id="moveLightBtn" class="active" onclick="toggleMoveLight()">🔦 Moving Light — Click card to
+          lock</button>
+        <div class="toggle-row">
+          <label for="showDot">Show light indicator</label>
+          <input type="checkbox" id="showDot" checked />
+        </div>
+        <div class="btn-grid">
+          <button onclick="applyPreset('temple')">Temple of Time</button>
+          <button onclick="applyPreset('museum')">Museum Daylight</button>
+          <button onclick="applyPreset('moon')">Moonlight Blue</button>
+          <button onclick="applyPreset('ganon')">Ganon Fire</button>
+        </div>
+        <div class="row">
+          <label>Light Color</label>
+          <input type="color" id="lightColor" value="#ffd29d" />
+        </div>
+        <div>
+          <div class="row"><label>Light Intensity</label><span class="val" id="vInt">1.60</span></div>
+          <input type="range" id="lightInt" min="0.2" max="3.5" step="0.05" value="1.60" />
+        </div>
+        <div>
+          <div class="row"><label>Light Height (Z)</label><span class="val" id="vLz">0.55</span></div>
+          <input type="range" id="lightZ" min="0.15" max="1.8" step="0.02" value="0.55" />
+        </div>
+        <div>
+          <div class="row"><label>Spotlight Radius</label><span class="val" id="vRad">1.15</span></div>
+          <input type="range" id="lightRad" min="0.25" max="3.0" step="0.05" value="1.15" />
+        </div>
+        <div>
+          <div class="row"><label>Ambient Light</label><span class="val" id="vAmb">0.24</span></div>
+          <input type="range" id="ambient" min="0.02" max="1.0" step="0.02" value="0.24" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Material &amp; Relief</div>
+        <div>
+          <div class="row"><label>3D Embroidery Relief</label><span class="val" id="vNrm">1.20</span></div>
+          <input type="range" id="nrmStr" min="0.0" max="2.5" step="0.05" value="1.20" />
+        </div>
+        <div>
+          <div class="row"><label>Woven Thread Detail</label><span class="val" id="vDet">0.85</span></div>
+          <input type="range" id="detStr" min="0.0" max="1.5" step="0.05" value="0.85" />
+        </div>
+        <div>
+          <div class="row"><label>Metallic Gold Shine</label><span class="val" id="vMtl">1.10</span></div>
+          <input type="range" id="mtlStr" min="0.0" max="2.5" step="0.05" value="1.10" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Export Custom Lit Render</div>
+        <div class="row">
+          <label for="exportRes">PNG Resolution</label>
+          <select id="exportRes"
+            style="background:#1c1713;color:#f3ede2;border:1px solid rgba(212,175,95,0.35);border-radius:5px;padding:4px 6px;font-size:12px;">
+            <option value="1536x3072">1536 × 3072 (Native)</option>
+            <option value="3072x6144">3072 × 6144 (2× HD)</option>
+            <option value="6144x12288" selected>6144 × 12288 (4× Ultra-HD 75.5 MP)</option>
+          </select>
+        </div>
+        <div class="btn-grid">
+          <button onclick="resetView()">Reset 3D View</button>
+          <button class="primary" id="saveBtn" onclick="savePNG()">Save PNG</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Max-Res Direct Downloads</div>
+        <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;">
+          <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288.png"
+            target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Complete Neutral (6144×12288 PNG)</a>
+          <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288_Lit.png"
+            target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Complete Temple Lit (6144×12288 PNG)</a>
+          <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/DeskMat_120x60cm_Neutral_AliExpress_PrintReady_300DPI.jpg"
+            target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Desk Mat 120×60cm 300 DPI (14409×7323)</a>
+          <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/blob/main/Gobelin_Tapestry_Pattern/OoT_Tapestry_Gobelin_1000x800_ExactGameWeave_DMC.pdf"
+            target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Gobelin 1:1 Pattern PDF (1000×800 DMC)</a>
+          <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry" target="_blank"
+            style="color:var(--muted);text-decoration:none;">↗ Full GitHub Repository (All 21 Layers + PBR)</a>
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <aside class="sidebar">
-    <div>
-      <div class="title">OoT Switch 2 — 3D PBR Tapestry</div>
-      <div class="subtitle">Interactive 21-Zone Builder + Real-Time PBR • by JoelBeja2000</div>
-    </div>
+  <script>
+    const ZONES = [
+      'Meet the Deku Tree',
+      "Kokiri's Emerald",
+      'Hyrule Castle',
+      "Goron's Ruby",
+      "Zora's Sapphire",
+      'Door of Time & Master Sword',
+      'Sheik & Rauru (Sages)',
+      'Forest Temple (Phantom Ganon)',
+      'Fire Temple (Volvagia)',
+      'Water Temple (Morpha)',
+      'Shadow Temple (Bongo Bongo)',
+      'Spirit Temple (Twinrova)',
+      'Great Fairies',
+      'Epona',
+      'Song of Storms',
+      'Happy Mask Salesman',
+      "Scarecrow's Song",
+      "Biggoron's Sword",
+      "Sun's Song",
+      'Defeat Ganon',
+      'Ending (Temple of Time)',
+    ];
 
-    <div class="status" id="status">Loading Switch 2 PBR textures &amp; 21 zone masks…</div>
+    const MASK_W = 768, MASK_H = 1536;
+    const zoneStates = new Array(ZONES.length).fill(2); // 0=Empty, 1=Silhouette, 2=Complete
+    const zoneMaskPlanes = new Array(ZONES.length);     // Uint8Array(768*1536) per zone
+    const blendRG = new Uint8Array(MASK_W * MASK_H * 4); // RGBA for universal WebGL2 upload (R=wProg, G=wComp)
 
-    <div class="section">
-      <div class="section-label">Camera Mode (Canva-style)</div>
-      <div class="btn-grid">
-        <button id="modePan" class="active" onclick="setDragMode('pan')">✋ Pan / Move</button>
-        <button id="modeRot" onclick="setDragMode('rotate')">🔄 Rotate 3D</button>
-      </div>
-    </div>
+    const canvas = document.getElementById('gl');
+    const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: true });
+    const statusEl = document.getElementById('status');
 
-    <div class="section">
-      <div class="section-label">Individual Zones (21) — Click to Toggle</div>
-      <div class="btn-grid-3">
-        <button onclick="setAllZones(2)">All Complete</button>
-        <button onclick="setAllZones(1)">All Silhouette</button>
-        <button onclick="setAllZones(0)">All Empty</button>
-      </div>
-      <div class="zone-list" id="zoneList"></div>
-    </div>
-
-    <div class="section">
-      <div class="section-label">Real-Time Spotlight</div>
-      <button id="moveLightBtn" class="active" onclick="toggleMoveLight()">🔦 Moving Light — Click card to lock</button>
-      <div class="toggle-row">
-        <label for="showDot">Show light indicator</label>
-        <input type="checkbox" id="showDot" checked />
-      </div>
-      <div class="btn-grid">
-        <button onclick="applyPreset('temple')">Temple of Time</button>
-        <button onclick="applyPreset('museum')">Museum Daylight</button>
-        <button onclick="applyPreset('moon')">Moonlight Blue</button>
-        <button onclick="applyPreset('ganon')">Ganon Fire</button>
-      </div>
-      <div class="row">
-        <label>Light Color</label>
-        <input type="color" id="lightColor" value="#ffd29d" />
-      </div>
-      <div>
-        <div class="row"><label>Light Intensity</label><span class="val" id="vInt">1.60</span></div>
-        <input type="range" id="lightInt" min="0.2" max="3.5" step="0.05" value="1.60" />
-      </div>
-      <div>
-        <div class="row"><label>Light Height (Z)</label><span class="val" id="vLz">0.55</span></div>
-        <input type="range" id="lightZ" min="0.15" max="1.8" step="0.02" value="0.55" />
-      </div>
-      <div>
-        <div class="row"><label>Spotlight Radius</label><span class="val" id="vRad">1.15</span></div>
-        <input type="range" id="lightRad" min="0.25" max="3.0" step="0.05" value="1.15" />
-      </div>
-      <div>
-        <div class="row"><label>Ambient Light</label><span class="val" id="vAmb">0.24</span></div>
-        <input type="range" id="ambient" min="0.02" max="1.0" step="0.02" value="0.24" />
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-label">Material &amp; Relief</div>
-      <div>
-        <div class="row"><label>3D Embroidery Relief</label><span class="val" id="vNrm">1.20</span></div>
-        <input type="range" id="nrmStr" min="0.0" max="2.5" step="0.05" value="1.20" />
-      </div>
-      <div>
-        <div class="row"><label>Woven Thread Detail</label><span class="val" id="vDet">0.85</span></div>
-        <input type="range" id="detStr" min="0.0" max="1.5" step="0.05" value="0.85" />
-      </div>
-      <div>
-        <div class="row"><label>Metallic Gold Shine</label><span class="val" id="vMtl">1.10</span></div>
-        <input type="range" id="mtlStr" min="0.0" max="2.5" step="0.05" value="1.10" />
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-label">Export Custom Lit Render</div>
-      <div class="row">
-        <label for="exportRes">PNG Resolution</label>
-        <select id="exportRes" style="background:#1c1713;color:#f3ede2;border:1px solid rgba(212,175,95,0.35);border-radius:5px;padding:4px 6px;font-size:12px;">
-          <option value="1536x3072">1536 × 3072 (Native)</option>
-          <option value="3072x6144">3072 × 6144 (2× HD)</option>
-          <option value="6144x12288" selected>6144 × 12288 (4× Ultra-HD 75.5 MP)</option>
-        </select>
-      </div>
-      <div class="btn-grid">
-        <button onclick="resetView()">Reset 3D View</button>
-        <button class="primary" id="saveBtn" onclick="savePNG()">Save PNG</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-label">Max-Res Direct Downloads</div>
-      <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;">
-        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288.png" target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Complete Neutral (6144×12288 PNG)</a>
-        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288_Lit.png" target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Complete Temple Lit (6144×12288 PNG)</a>
-        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/DeskMat_120x60cm_Neutral_AliExpress_PrintReady_300DPI.jpg" target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Desk Mat 120×60cm 300 DPI (14409×7323)</a>
-        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/blob/main/Gobelin_Tapestry_Pattern/OoT_Tapestry_Gobelin_1000x800_ExactGameWeave_DMC.pdf" target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Gobelin 1:1 Pattern PDF (1000×800 DMC)</a>
-        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry" target="_blank" style="color:var(--muted);text-decoration:none;">↗ Full GitHub Repository (All 21 Layers + PBR)</a>
-      </div>
-    </div>
-  </aside>
-</div>
-
-<script>
-const ZONES = [
-  'Meet the Deku Tree',
-  "Kokiri's Emerald",
-  'Hyrule Castle',
-  "Goron's Ruby",
-  "Zora's Sapphire",
-  'Door of Time & Master Sword',
-  'Sheik & Rauru (Sages)',
-  'Forest Temple (Phantom Ganon)',
-  'Fire Temple (Volvagia)',
-  'Water Temple (Morpha)',
-  'Shadow Temple (Bongo Bongo)',
-  'Spirit Temple (Twinrova)',
-  'Great Fairies',
-  'Epona',
-  'Song of Storms',
-  'Happy Mask Salesman',
-  "Scarecrow's Song",
-  "Biggoron's Sword",
-  "Sun's Song",
-  'Defeat Ganon',
-  'Ending (Temple of Time)',
-];
-
-const MASK_W = 768, MASK_H = 1536;
-const zoneStates = new Array(ZONES.length).fill(2); // 0=Empty, 1=Silhouette, 2=Complete
-const zoneMaskPlanes = new Array(ZONES.length);     // Uint8Array(768*1536) per zone
-const blendRG = new Uint8Array(MASK_W * MASK_H * 4); // RGBA for universal WebGL2 upload (R=wProg, G=wComp)
-
-const canvas = document.getElementById('gl');
-const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: true });
-const statusEl = document.getElementById('status');
-
-const vsSrc = `#version 300 es
+    const vsSrc = `#version 300 es
 in vec2 a_pos;
 out vec2 v_uv;
 void main() {
@@ -327,7 +491,7 @@ void main() {
   gl_Position = vec4(a_pos, 0.0, 1.0);
 }`;
 
-const fsSrc = `#version 300 es
+    const fsSrc = `#version 300 es
 precision highp float;
 in vec2 v_uv;
 out vec4 outColor;
@@ -419,371 +583,338 @@ void main() {
   outColor = vec4(srgb, 1.0);
 }`;
 
-function compile(type, src) {
-  const s = gl.createShader(type);
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
-  return s;
-}
-
-const prog = gl.createProgram();
-gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-gl.linkProgram(prog);
-gl.useProgram(prog);
-
-const quad = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-const loc = gl.getAttribLocation(prog, 'a_pos');
-gl.enableVertexAttribArray(loc);
-gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-const uniformNames = [
-  'u_albBase','u_albProg','u_albComp',
-  'u_nrmBase','u_nrmProg','u_nrmComp',
-  'u_rgh','u_mtl','u_cav','u_detAlb','u_detNrm','u_detAO','u_zoneBlend'
-];
-uniformNames.forEach((u, i) => gl.uniform1i(gl.getUniformLocation(prog, u), i));
-
-function loadTex(unit, url, repeat = false) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      const t = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      resolve();
-    };
-    img.onerror = () => reject(url);
-    img.src = url;
-  });
-}
-
-function loadPackedMask(groupIdx) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      const off = document.createElement('canvas');
-      off.width = MASK_W; off.height = MASK_H;
-      const ctx = off.getContext('2d');
-      ctx.drawImage(img, 0, 0, MASK_W, MASK_H);
-      const data = ctx.getImageData(0, 0, MASK_W, MASK_H).data;
-      const npix = MASK_W * MASK_H;
-      for (let c = 0; c < 4; c++) {
-        const zi = groupIdx * 4 + c;
-        if (zi >= ZONES.length) break;
-        const plane = new Uint8Array(npix);
-        for (let p = 0; p < npix; p++) plane[p] = data[p * 4 + c];
-        zoneMaskPlanes[zi] = plane;
-      }
-      resolve();
-    };
-    img.onerror = () => reject(`LayerMasks_${groupIdx}.png`);
-    img.src = `PBR_Maps/LayerMasks_${groupIdx}.png`;
-  });
-}
-
-let zoneBlendTex = null;
-function initZoneBlendTex() {
-  zoneBlendTex = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE0 + 12);
-  gl.bindTexture(gl.TEXTURE_2D, zoneBlendTex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MASK_W, MASK_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, blendRG);
-}
-
-function rebuildZoneBlend() {
-  const npix = MASK_W * MASK_H;
-  blendRG.fill(0);
-  for (let zi = 0; zi < ZONES.length; zi++) {
-    const st = zoneStates[zi];
-    if (st === 0) continue;
-    const plane = zoneMaskPlanes[zi];
-    if (!plane) continue;
-    const ch = (st === 1) ? 0 : 1; // R = InProgress, G = Complete
-    for (let p = 0; p < npix; p++) {
-      const v = plane[p];
-      if (v > blendRG[p * 4 + ch]) blendRG[p * 4 + ch] = v;
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+      return s;
     }
-  }
-  gl.activeTexture(gl.TEXTURE0 + 12);
-  gl.bindTexture(gl.TEXTURE_2D, zoneBlendTex);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, MASK_W, MASK_H, gl.RGBA, gl.UNSIGNED_BYTE, blendRG);
-  render();
-}
 
-const STATE_LABELS = ['Empty', 'Silhouette', 'Complete'];
-function buildZoneUI() {
-  const list = document.getElementById('zoneList');
-  list.innerHTML = '';
-  ZONES.forEach((name, idx) => {
-    const div = document.createElement('div');
-    div.className = 'zone-item';
-    const st = zoneStates[idx];
-    div.innerHTML = `<span>${idx + 1}. ${name}</span><span class="badge st-${st}">${STATE_LABELS[st]}</span>`;
-    div.onclick = () => {
-      // Cycle: Complete (2) -> Empty (0) -> Silhouette (1) -> Complete (2)
-      zoneStates[idx] = (zoneStates[idx] === 2) ? 0 : (zoneStates[idx] === 0 ? 1 : 2);
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uniformNames = [
+      'u_albBase', 'u_albProg', 'u_albComp',
+      'u_nrmBase', 'u_nrmProg', 'u_nrmComp',
+      'u_rgh', 'u_mtl', 'u_cav', 'u_detAlb', 'u_detNrm', 'u_detAO', 'u_zoneBlend'
+    ];
+    uniformNames.forEach((u, i) => gl.uniform1i(gl.getUniformLocation(prog, u), i));
+
+    function loadTex(unit, url, repeat = false) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const t = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          resolve();
+        };
+        img.onerror = () => reject(url);
+        img.src = url;
+      });
+    }
+
+    function loadPackedMask(groupIdx) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const off = document.createElement('canvas');
+          off.width = MASK_W; off.height = MASK_H;
+          const ctx = off.getContext('2d');
+          ctx.drawImage(img, 0, 0, MASK_W, MASK_H);
+          const data = ctx.getImageData(0, 0, MASK_W, MASK_H).data;
+          const npix = MASK_W * MASK_H;
+          for (let c = 0; c < 4; c++) {
+            const zi = groupIdx * 4 + c;
+            if (zi >= ZONES.length) break;
+            const plane = new Uint8Array(npix);
+            for (let p = 0; p < npix; p++) plane[p] = data[p * 4 + c];
+            zoneMaskPlanes[zi] = plane;
+          }
+          resolve();
+        };
+        img.onerror = () => reject(`LayerMasks_${groupIdx}.png`);
+        img.src = `PBR_Maps/LayerMasks_${groupIdx}.png`;
+      });
+    }
+
+    let zoneBlendTex = null;
+    function initZoneBlendTex() {
+      zoneBlendTex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + 12);
+      gl.bindTexture(gl.TEXTURE_2D, zoneBlendTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MASK_W, MASK_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, blendRG);
+    }
+
+    function rebuildZoneBlend() {
+      const npix = MASK_W * MASK_H;
+      blendRG.fill(0);
+      for (let zi = 0; zi < ZONES.length; zi++) {
+        const st = zoneStates[zi];
+        if (st === 0) continue;
+        const plane = zoneMaskPlanes[zi];
+        if (!plane) continue;
+        const ch = (st === 1) ? 0 : 1; // R = InProgress, G = Complete
+        for (let p = 0; p < npix; p++) {
+          const v = plane[p];
+          if (v > blendRG[p * 4 + ch]) blendRG[p * 4 + ch] = v;
+        }
+      }
+      gl.activeTexture(gl.TEXTURE0 + 12);
+      gl.bindTexture(gl.TEXTURE_2D, zoneBlendTex);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, MASK_W, MASK_H, gl.RGBA, gl.UNSIGNED_BYTE, blendRG);
+      render();
+    }
+
+    const STATE_LABELS = ['Empty', 'Silhouette', 'Complete'];
+    function buildZoneUI() {
+      const list = document.getElementById('zoneList');
+      list.innerHTML = '';
+      ZONES.forEach((name, idx) => {
+        const div = document.createElement('div');
+        div.className = 'zone-item';
+        const st = zoneStates[idx];
+        div.innerHTML = `<span>${idx + 1}. ${name}</span><span class="badge st-${st}">${STATE_LABELS[st]}</span>`;
+        div.onclick = () => {
+          // Cycle: Complete (2) -> Empty (0) -> Silhouette (1) -> Complete (2)
+          zoneStates[idx] = (zoneStates[idx] === 2) ? 0 : (zoneStates[idx] === 0 ? 1 : 2);
+          buildZoneUI();
+          rebuildZoneBlend();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function setAllZones(st) {
+      zoneStates.fill(st);
       buildZoneUI();
       rebuildZoneBlend();
-    };
-    list.appendChild(div);
-  });
-}
-
-function setAllZones(st) {
-  zoneStates.fill(st);
-  buildZoneUI();
-  rebuildZoneBlend();
-}
-
-const state = {
-  rotX: 0, rotY: 0, zoom: 1.0,
-  panX: 0, panY: 0,
-  dragMode: 'pan', // 'pan' or 'rotate'
-  spaceDown: false,
-  lx: 0.35, ly: 0.32,
-  movingLight: true,
-  dragging: false, dragAction: 'pan', movedDist: 0, lastX: 0, lastY: 0,
-  ready: false
-};
-
-function setDragMode(m) {
-  state.dragMode = m;
-  document.getElementById('modePan').classList.toggle('active', m === 'pan');
-  document.getElementById('modeRot').classList.toggle('active', m === 'rotate');
-}
-
-function updateLightBtn() {
-  const btn = document.getElementById('moveLightBtn');
-  if (state.movingLight) {
-    btn.classList.add('active');
-    btn.textContent = '🔦 Moving Light — Click card to lock';
-  } else {
-    btn.classList.remove('active');
-    btn.textContent = '🔒 Light Locked — Move Spotlight';
-  }
-}
-
-function toggleMoveLight() {
-  state.movingLight = !state.movingLight;
-  updateLightBtn();
-}
-
-function hexToRgb(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-}
-
-function applyPreset(name) {
-  const p = {
-    temple: { col: '#ffd29d', int: 1.65, z: 0.55, rad: 1.15, amb: 0.24 },
-    museum: { col: '#ffffff', int: 1.35, z: 1.10, rad: 2.20, amb: 0.42 },
-    moon:   { col: '#84b4ff', int: 1.85, z: 0.50, rad: 0.95, amb: 0.14 },
-    ganon:  { col: '#ff642e', int: 2.20, z: 0.40, rad: 0.85, amb: 0.12 },
-  }[name];
-  document.getElementById('lightColor').value = p.col;
-  document.getElementById('lightInt').value = p.int;
-  document.getElementById('lightZ').value = p.z;
-  document.getElementById('lightRad').value = p.rad;
-  document.getElementById('ambient').value = p.amb;
-  render();
-}
-
-function resetView() {
-  state.rotX = 0; state.rotY = 0; state.zoom = 1.0;
-  state.panX = 0; state.panY = 0;
-  updateTransform();
-  render();
-}
-
-function savePNG() {
-  const btn = document.getElementById('saveBtn');
-  const [ew, eh] = document.getElementById('exportRes').value.split('x').map(Number);
-  const maxDim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
-  const tw = Math.min(ew, maxDim), th = Math.min(eh, maxDim);
-  btn.textContent = `Rendering ${tw}×${th}…`;
-  btn.disabled = true;
-  setTimeout(() => {
-    const prevW = canvas.width, prevH = canvas.height;
-    canvas.width = tw; canvas.height = th;
-    render();
-    canvas.toBlob(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.download = `OoT_Tapestry_Custom_${tw}x${th}.png`;
-      a.href = url;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      canvas.width = prevW; canvas.height = prevH;
-      render();
-      btn.textContent = 'Save PNG';
-      btn.disabled = false;
-    }, 'image/png');
-  }, 50);
-}
-
-const cardWrap = document.getElementById('cardWrap');
-const card = document.getElementById('card');
-const stage = document.getElementById('stage');
-const lightDot = document.getElementById('lightDot');
-
-function updateTransform() {
-  cardWrap.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
-}
-
-function render() {
-  if (!state.ready) return;
-  const col = hexToRgb(document.getElementById('lightColor').value);
-  const lInt = parseFloat(document.getElementById('lightInt').value);
-  const lZ   = parseFloat(document.getElementById('lightZ').value);
-  const lRad = parseFloat(document.getElementById('lightRad').value);
-  const amb  = parseFloat(document.getElementById('ambient').value);
-  const nrmS = parseFloat(document.getElementById('nrmStr').value);
-  const detS = parseFloat(document.getElementById('detStr').value);
-  const mtlS = parseFloat(document.getElementById('mtlStr').value);
-
-  document.getElementById('vInt').textContent = lInt.toFixed(2);
-  document.getElementById('vLz').textContent  = lZ.toFixed(2);
-  document.getElementById('vRad').textContent = lRad.toFixed(2);
-  document.getElementById('vAmb').textContent = amb.toFixed(2);
-  document.getElementById('vNrm').textContent = nrmS.toFixed(2);
-  document.getElementById('vDet').textContent = detS.toFixed(2);
-  document.getElementById('vMtl').textContent = mtlS.toFixed(2);
-
-  lightDot.style.display = document.getElementById('showDot').checked ? 'block' : 'none';
-  lightDot.style.left = (state.lx * 100) + '%';
-  lightDot.style.top  = (state.ly * 100) + '%';
-  lightDot.style.boxShadow = `0 0 22px 8px ${document.getElementById('lightColor').value}`;
-
-  gl.viewport(0, 0, canvas.width, canvas.height);
-  gl.uniform3f(gl.getUniformLocation(prog, 'u_lightPos'), state.lx, state.ly, lZ);
-  gl.uniform3f(gl.getUniformLocation(prog, 'u_lightCol'), col[0], col[1], col[2]);
-  gl.uniform1f(gl.getUniformLocation(prog, 'u_lightInt'), lInt);
-  gl.uniform1f(gl.getUniformLocation(prog, 'u_lightRad'), lRad);
-  gl.uniform1f(gl.getUniformLocation(prog, 'u_ambient'), amb);
-  gl.uniform1f(gl.getUniformLocation(prog, 'u_nrmStr'), nrmS);
-  gl.uniform1f(gl.getUniformLocation(prog, 'u_detStr'), detS);
-  gl.uniform1f(gl.getUniformLocation(prog, 'u_mtlStr'), mtlS);
-  gl.uniform2f(gl.getUniformLocation(prog, 'u_tilt'), state.rotX, state.rotY);
-
-  gl.drawArrays(gl.TRIANGLES, 0, 6);
-}
-
-window.addEventListener('keydown', e => { if (e.code === 'Space') state.spaceDown = true; });
-window.addEventListener('keyup',   e => { if (e.code === 'Space') state.spaceDown = false; });
-
-stage.addEventListener('contextmenu', e => e.preventDefault());
-stage.addEventListener('pointerdown', e => {
-  state.dragging = true;
-  state.movedDist = 0;
-  state.lastX = e.clientX; state.lastY = e.clientY;
-  // Right-click, middle-click, or Space always pans; left-click follows selected Camera Mode
-  if (e.button === 1 || e.button === 2 || state.spaceDown) {
-    state.dragAction = 'pan';
-  } else {
-    state.dragAction = state.dragMode;
-  }
-  stage.setPointerCapture(e.pointerId);
-});
-stage.addEventListener('pointermove', e => {
-  const rect = card.getBoundingClientRect();
-  const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-  const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-  if (state.dragging) {
-    const dx = e.clientX - state.lastX;
-    const dy = e.clientY - state.lastY;
-    state.movedDist += Math.hypot(dx, dy);
-    if (state.movedDist > 5) {
-      if (state.dragAction === 'pan') {
-        state.panX += dx;
-        state.panY += dy;
-      } else {
-        state.rotY = Math.max(-75, Math.min(75, state.rotY + dx * 0.45));
-        state.rotX = Math.max(-75, Math.min(75, state.rotX - dy * 0.45));
-      }
-      updateTransform();
     }
-    state.lastX = e.clientX; state.lastY = e.clientY;
-    render();
-  } else if (state.movingLight) {
-    state.lx = nx; state.ly = ny;
-    render();
-  }
-});
-stage.addEventListener('pointerup', e => {
-  if (state.dragging && state.movedDist <= 5 && state.movingLight) {
-    const rect = card.getBoundingClientRect();
-    state.lx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    state.ly = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    state.movingLight = false;
-    updateLightBtn();
-    render();
-  }
-  state.dragging = false;
-});
-stage.addEventListener('wheel', e => {
-  e.preventDefault();
-  const srect = stage.getBoundingClientRect();
-  const mx = e.clientX - (srect.left + srect.width / 2);
-  const my = e.clientY - (srect.top + srect.height / 2);
-  const oldZoom = state.zoom;
-  const factor = Math.exp(-e.deltaY * 0.0014);
-  const newZoom = Math.max(0.35, Math.min(8.0, oldZoom * factor));
-  const ratio = newZoom / oldZoom;
-  // Zoom smoothly toward mouse cursor position like Canva / Figma
-  state.panX = mx - (mx - state.panX) * ratio;
-  state.panY = my - (my - state.panY) * ratio;
-  state.zoom = newZoom;
-  updateTransform();
-}, { passive: false });
 
-document.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
+    const state = {
+      rotX: 8, rotY: -12, zoom: 1.0,
+      lx: 0.35, ly: 0.32,
+      movingLight: true,
+      dragging: false, movedDist: 0, lastX: 0, lastY: 0,
+      ready: false
+    };
 
-async function boot() {
-  buildZoneUI();
-  updateTransform();
-  initZoneBlendTex();
-  try {
-    await Promise.all([
-      loadTex(0, 'Native_Originals/Cloth_TapestryChallengeMenu_Base_Alb.png', false),
-      loadTex(1, 'Native_Originals/Cloth_TapestryChallengeMenu_Alb.png', false),
-      loadTex(2, 'Native_Originals/Cloth_TapestryChallengeMenu_Complete_Alb.png', false),
-      loadTex(3, 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Nrm.png', false),
-      loadTex(4, 'PBR_Maps/Cloth_TapestryChallengeMenu_Nrm.png', false),
-      loadTex(5, 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Nrm.png', false),
-      loadTex(6, 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Rgh.png', false),
-      loadTex(7, 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Mtl.png', false),
-      loadTex(8, 'PBR_Maps/Cloth_TapestryChallengeMenu_Cav.png', false),
-      loadTex(9, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Alb.png', true),
-      loadTex(10, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Nrm.png', true),
-      loadTex(11, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_AO.png', true),
-      loadPackedMask(0), loadPackedMask(1), loadPackedMask(2),
-      loadPackedMask(3), loadPackedMask(4), loadPackedMask(5),
-    ]);
-    state.ready = true;
-    rebuildZoneBlend();
-    statusEl.innerHTML = '✅ <b>All 21 zones + 12 PBR maps active</b> — click any zone or export up to 6144×12288 PNG!';
-  } catch (err) {
-    statusEl.innerHTML = '⚠️ Open via local server (<code>python -m http.server</code>) or GitHub Pages (browser blocks <code>file://</code> textures).';
-  }
-}
+    function updateLightBtn() {
+      const btn = document.getElementById('moveLightBtn');
+      if (state.movingLight) {
+        btn.classList.add('active');
+        btn.textContent = '🔦 Moving Light — Click card to lock';
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = '🔒 Light Locked — Move Spotlight';
+      }
+    }
 
-boot();
-</script>
+    function toggleMoveLight() {
+      state.movingLight = !state.movingLight;
+      updateLightBtn();
+    }
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    }
+
+    function applyPreset(name) {
+      const p = {
+        temple: { col: '#ffd29d', int: 1.65, z: 0.55, rad: 1.15, amb: 0.24 },
+        museum: { col: '#ffffff', int: 1.35, z: 1.10, rad: 2.20, amb: 0.42 },
+        moon: { col: '#84b4ff', int: 1.85, z: 0.50, rad: 0.95, amb: 0.14 },
+        ganon: { col: '#ff642e', int: 2.20, z: 0.40, rad: 0.85, amb: 0.12 },
+      }[name];
+      document.getElementById('lightColor').value = p.col;
+      document.getElementById('lightInt').value = p.int;
+      document.getElementById('lightZ').value = p.z;
+      document.getElementById('lightRad').value = p.rad;
+      document.getElementById('ambient').value = p.amb;
+      render();
+    }
+
+    function resetView() {
+      state.rotX = 0; state.rotY = 0; state.zoom = 1.0;
+      updateTransform();
+      render();
+    }
+
+    function savePNG() {
+      const btn = document.getElementById('saveBtn');
+      const [ew, eh] = document.getElementById('exportRes').value.split('x').map(Number);
+      const maxDim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+      const tw = Math.min(ew, maxDim), th = Math.min(eh, maxDim);
+      btn.textContent = `Rendering ${tw}×${th}…`;
+      btn.disabled = true;
+      setTimeout(() => {
+        const prevW = canvas.width, prevH = canvas.height;
+        canvas.width = tw; canvas.height = th;
+        render();
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.download = `OoT_Tapestry_Custom_${tw}x${th}.png`;
+          a.href = url;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          canvas.width = prevW; canvas.height = prevH;
+          render();
+          btn.textContent = 'Save PNG';
+          btn.disabled = false;
+        }, 'image/png');
+      }, 50);
+    }
+
+    const cardWrap = document.getElementById('cardWrap');
+    const card = document.getElementById('card');
+    const stage = document.getElementById('stage');
+    const lightDot = document.getElementById('lightDot');
+
+    function updateTransform() {
+      cardWrap.style.transform = `scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
+    }
+
+    function render() {
+      if (!state.ready) return;
+      const col = hexToRgb(document.getElementById('lightColor').value);
+      const lInt = parseFloat(document.getElementById('lightInt').value);
+      const lZ = parseFloat(document.getElementById('lightZ').value);
+      const lRad = parseFloat(document.getElementById('lightRad').value);
+      const amb = parseFloat(document.getElementById('ambient').value);
+      const nrmS = parseFloat(document.getElementById('nrmStr').value);
+      const detS = parseFloat(document.getElementById('detStr').value);
+      const mtlS = parseFloat(document.getElementById('mtlStr').value);
+
+      document.getElementById('vInt').textContent = lInt.toFixed(2);
+      document.getElementById('vLz').textContent = lZ.toFixed(2);
+      document.getElementById('vRad').textContent = lRad.toFixed(2);
+      document.getElementById('vAmb').textContent = amb.toFixed(2);
+      document.getElementById('vNrm').textContent = nrmS.toFixed(2);
+      document.getElementById('vDet').textContent = detS.toFixed(2);
+      document.getElementById('vMtl').textContent = mtlS.toFixed(2);
+
+      lightDot.style.display = document.getElementById('showDot').checked ? 'block' : 'none';
+      lightDot.style.left = (state.lx * 100) + '%';
+      lightDot.style.top = (state.ly * 100) + '%';
+      lightDot.style.boxShadow = `0 0 22px 8px ${document.getElementById('lightColor').value}`;
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform3f(gl.getUniformLocation(prog, 'u_lightPos'), state.lx, state.ly, lZ);
+      gl.uniform3f(gl.getUniformLocation(prog, 'u_lightCol'), col[0], col[1], col[2]);
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_lightInt'), lInt);
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_lightRad'), lRad);
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_ambient'), amb);
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_nrmStr'), nrmS);
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_detStr'), detS);
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_mtlStr'), mtlS);
+      gl.uniform2f(gl.getUniformLocation(prog, 'u_tilt'), state.rotX, state.rotY);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    stage.addEventListener('contextmenu', e => e.preventDefault());
+    stage.addEventListener('pointerdown', e => {
+      state.dragging = true;
+      state.movedDist = 0;
+      state.lastX = e.clientX; state.lastY = e.clientY;
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', e => {
+      const rect = card.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      if (state.dragging) {
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        state.movedDist += Math.hypot(dx, dy);
+        if (state.movedDist > 5) {
+          state.rotY = Math.max(-75, Math.min(75, state.rotY + dx * 0.45));
+          state.rotX = Math.max(-75, Math.min(75, state.rotX - dy * 0.45));
+          updateTransform();
+        }
+        state.lastX = e.clientX; state.lastY = e.clientY;
+        render();
+      } else if (state.movingLight) {
+        state.lx = nx; state.ly = ny;
+        render();
+      }
+    });
+    stage.addEventListener('pointerup', e => {
+      if (state.dragging && state.movedDist <= 5 && state.movingLight) {
+        const rect = card.getBoundingClientRect();
+        state.lx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        state.ly = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        state.movingLight = false;
+        updateLightBtn();
+        render();
+      }
+      state.dragging = false;
+    });
+    stage.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.zoom = Math.max(0.55, Math.min(2.6, state.zoom - e.deltaY * 0.001));
+      updateTransform();
+    }, { passive: false });
+
+    document.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
+
+    async function boot() {
+      buildZoneUI();
+      updateTransform();
+      initZoneBlendTex();
+      try {
+        await Promise.all([
+          loadTex(0, 'Native_Originals/Cloth_TapestryChallengeMenu_Base_Alb.png', false),
+          loadTex(1, 'Native_Originals/Cloth_TapestryChallengeMenu_Alb.png', false),
+          loadTex(2, 'Native_Originals/Cloth_TapestryChallengeMenu_Complete_Alb.png', false),
+          loadTex(3, 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Nrm.png', false),
+          loadTex(4, 'PBR_Maps/Cloth_TapestryChallengeMenu_Nrm.png', false),
+          loadTex(5, 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Nrm.png', false),
+          loadTex(6, 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Rgh.png', false),
+          loadTex(7, 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Mtl.png', false),
+          loadTex(8, 'PBR_Maps/Cloth_TapestryChallengeMenu_Cav.png', false),
+          loadTex(9, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Alb.png', true),
+          loadTex(10, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Nrm.png', true),
+          loadTex(11, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_AO.png', true),
+          loadPackedMask(0), loadPackedMask(1), loadPackedMask(2),
+          loadPackedMask(3), loadPackedMask(4), loadPackedMask(5),
+        ]);
+        state.ready = true;
+        rebuildZoneBlend();
+        statusEl.innerHTML = '✅ <b>All 21 zones + 12 PBR maps active</b> — click any zone or export up to 6144×12288 PNG!';
+      } catch (err) {
+        statusEl.innerHTML = '⚠️ Open via local server (<code>python -m http.server</code>) or GitHub Pages (browser blocks <code>file://</code> textures).';
+      }
+    }
+
+    boot();
+  </script>
 </body>
+
 </html>
