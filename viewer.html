@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #0c0a09;
-    --panel: rgba(20, 17, 15, 0.88);
+    --panel: rgba(20, 17, 15, 0.90);
     --border: rgba(212, 175, 95, 0.28);
     --gold: #e5be67;
     --text: #f3ede2;
@@ -21,9 +21,7 @@
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     user-select: none;
   }
-  .layout {
-    display: flex; width: 100%; height: 100%;
-  }
+  .layout { display: flex; width: 100%; height: 100%; }
   .stage {
     flex: 1; position: relative;
     display: flex; align-items: center; justify-content: center;
@@ -51,9 +49,7 @@
     background: #1a1410;
     transform-style: preserve-3d;
   }
-  canvas#gl {
-    width: 100%; height: 100%; display: block;
-  }
+  canvas#gl { width: 100%; height: 100%; display: block; }
   .light-dot {
     position: absolute;
     width: 22px; height: 22px;
@@ -76,24 +72,21 @@
   .hint b { color: var(--gold); font-weight: 600; }
 
   .sidebar {
-    width: 310px; height: 100%;
+    width: 330px; height: 100%;
     background: var(--panel);
     border-left: 1px solid var(--border);
-    padding: 18px 16px;
+    padding: 16px 15px;
     overflow-y: auto;
     backdrop-filter: blur(12px);
-    display: flex; flex-direction: column; gap: 14px;
+    display: flex; flex-direction: column; gap: 13px;
     z-index: 10;
   }
-  .title {
-    font-size: 15px; font-weight: 700; color: var(--gold);
-    letter-spacing: 0.3px;
-  }
+  .title { font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px; }
   .subtitle { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .section {
     border-top: 1px solid rgba(255,255,255,0.08);
-    padding-top: 12px;
-    display: flex; flex-direction: column; gap: 9px;
+    padding-top: 11px;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .section-label {
     font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
@@ -105,25 +98,19 @@
   }
   .row label { color: #d8cfc0; flex: 1; }
   .row span.val { color: var(--gold); font-variant-numeric: tabular-nums; font-size: 11.5px; min-width: 36px; text-align: right; }
-  input[type="range"] {
-    width: 100%; accent-color: var(--gold); cursor: pointer;
-  }
+  input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
   input[type="color"] {
     width: 38px; height: 24px; border: 1px solid var(--border);
     background: transparent; border-radius: 4px; cursor: pointer;
   }
-  .btn-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  }
-  .btn-grid-3 {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
-  }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   button {
     background: rgba(255, 255, 255, 0.05);
     color: var(--text);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 6px;
-    padding: 7px 8px;
+    padding: 6px 8px;
     font-size: 12px;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -138,7 +125,7 @@
   button.primary {
     background: linear-gradient(135deg, #c99b40, #9d7123);
     border-color: #f0cf80; color: #110d07; font-weight: 700;
-    padding: 9px 12px;
+    padding: 8px 12px;
   }
   button.primary:hover { filter: brightness(1.1); }
   .toggle-row {
@@ -148,12 +135,33 @@
   .status {
     font-size: 11.5px; color: var(--muted);
     background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08);
-    padding: 8px 10px; border-radius: 6px; line-height: 1.4;
+    padding: 7px 9px; border-radius: 6px; line-height: 1.4;
   }
+  .zone-list {
+    display: flex; flex-direction: column; gap: 4px;
+    max-height: 230px; overflow-y: auto; padding-right: 3px;
+  }
+  .zone-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 8px; border-radius: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 11.5px; cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .zone-item:hover { background: rgba(229,190,103,0.10); border-color: rgba(229,190,103,0.45); }
+  .badge {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .badge.st-2 { background: rgba(229, 190, 103, 0.25); color: #f6d887; border: 1px solid rgba(229,190,103,0.5); }
+  .badge.st-1 { background: rgba(110, 165, 255, 0.20); color: #9fc4ff; border: 1px solid rgba(110,165,255,0.45); }
+  .badge.st-0 { background: rgba(255, 255, 255, 0.08); color: #9a9186; border: 1px solid rgba(255,255,255,0.16); }
+
   @media (max-width: 780px) {
     .layout { flex-direction: column; }
-    .sidebar { width: 100%; height: 42%; border-left: none; border-top: 1px solid var(--border); }
-    .card { width: min(36vh, 260px); }
+    .sidebar { width: 100%; height: 45%; border-left: none; border-top: 1px solid var(--border); }
+    .card { width: min(35vh, 250px); }
   }
 </style>
 </head>
@@ -174,28 +182,19 @@
   <aside class="sidebar">
     <div>
       <div class="title">OoT Switch 2 — 3D PBR Tapestry</div>
-      <div class="subtitle">Real-time Normal + Metallic + Roughness + Weave • by JoelBeja2000</div>
+      <div class="subtitle">Interactive 21-Zone Builder + Real-Time PBR • by JoelBeja2000</div>
     </div>
 
-    <div class="status" id="status">Loading original Switch 2 PBR textures…</div>
+    <div class="status" id="status">Loading Switch 2 PBR textures &amp; 21 zone masks…</div>
 
     <div class="section">
-      <div class="section-label">Tapestry State</div>
+      <div class="section-label">Individual Zones (21) — Click to Toggle</div>
       <div class="btn-grid-3">
-        <button id="vComplete" class="active" onclick="setVariant('Complete')">Complete</button>
-        <button id="vInProgress" onclick="setVariant('InProgress')">In Progress</button>
-        <button id="vBase" onclick="setVariant('Base')">Empty Base</button>
+        <button onclick="setAllZones(2)">All Complete</button>
+        <button onclick="setAllZones(1)">All Silhouette</button>
+        <button onclick="setAllZones(0)">All Empty</button>
       </div>
-    </div>
-
-    <div class="section">
-      <div class="section-label">Lighting Presets</div>
-      <div class="btn-grid">
-        <button onclick="applyPreset('temple')">Temple of Time</button>
-        <button onclick="applyPreset('museum')">Museum Daylight</button>
-        <button onclick="applyPreset('moon')">Moonlight Blue</button>
-        <button onclick="applyPreset('ganon')">Ganon Fire</button>
-      </div>
+      <div class="zone-list" id="zoneList"></div>
     </div>
 
     <div class="section">
@@ -204,6 +203,12 @@
       <div class="toggle-row">
         <label for="showDot">Show light indicator</label>
         <input type="checkbox" id="showDot" checked />
+      </div>
+      <div class="btn-grid">
+        <button onclick="applyPreset('temple')">Temple of Time</button>
+        <button onclick="applyPreset('museum')">Museum Daylight</button>
+        <button onclick="applyPreset('moon')">Moonlight Blue</button>
+        <button onclick="applyPreset('ganon')">Ganon Fire</button>
       </div>
       <div class="row">
         <label>Light Color</label>
@@ -273,13 +278,38 @@
 </div>
 
 <script>
+const ZONES = [
+  'Meet the Deku Tree',
+  "Kokiri's Emerald",
+  'Hyrule Castle',
+  "Goron's Ruby",
+  "Zora's Sapphire",
+  'Door of Time & Master Sword',
+  'Sheik & Rauru (Sages)',
+  'Forest Temple (Phantom Ganon)',
+  'Fire Temple (Volvagia)',
+  'Water Temple (Morpha)',
+  'Shadow Temple (Bongo Bongo)',
+  'Spirit Temple (Twinrova)',
+  'Great Fairies',
+  'Epona',
+  'Song of Storms',
+  'Happy Mask Salesman',
+  "Scarecrow's Song",
+  "Biggoron's Sword",
+  "Sun's Song",
+  'Defeat Ganon',
+  'Ending (Temple of Time)',
+];
+
+const MASK_W = 768, MASK_H = 1536;
+const zoneStates = new Array(ZONES.length).fill(2); // 0=Empty, 1=Silhouette, 2=Complete
+const zoneMaskPlanes = new Array(ZONES.length);     // Uint8Array(768*1536) per zone
+const blendRG = new Uint8Array(MASK_W * MASK_H * 4); // RGBA for universal WebGL2 upload (R=wProg, G=wComp)
+
 const canvas = document.getElementById('gl');
 const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: true });
 const statusEl = document.getElementById('status');
-
-if (!gl) {
-  statusEl.textContent = 'WebGL2 is required to render the PBR shaders.';
-}
 
 const vsSrc = `#version 300 es
 in vec2 a_pos;
@@ -294,16 +324,21 @@ precision highp float;
 in vec2 v_uv;
 out vec4 outColor;
 
-uniform sampler2D u_alb;
-uniform sampler2D u_nrm;
+uniform sampler2D u_albBase;
+uniform sampler2D u_albProg;
+uniform sampler2D u_albComp;
+uniform sampler2D u_nrmBase;
+uniform sampler2D u_nrmProg;
+uniform sampler2D u_nrmComp;
 uniform sampler2D u_rgh;
 uniform sampler2D u_mtl;
 uniform sampler2D u_cav;
 uniform sampler2D u_detAlb;
 uniform sampler2D u_detNrm;
 uniform sampler2D u_detAO;
+uniform sampler2D u_zoneBlend; // R = wProg, G = wComp
 
-uniform vec3 u_lightPos;   // x,y in [0..1], z height
+uniform vec3 u_lightPos;
 uniform vec3 u_lightCol;
 uniform float u_lightInt;
 uniform float u_lightRad;
@@ -311,44 +346,52 @@ uniform float u_ambient;
 uniform float u_nrmStr;
 uniform float u_detStr;
 uniform float u_mtlStr;
-uniform vec2 u_tilt;       // card tilt for view vector shift
+uniform vec2 u_tilt;
 
 vec3 aces(vec3 x) {
   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }
 
 void main() {
-  vec3 alb = pow(texture(u_alb, v_uv).rgb, vec3(2.2));
-  vec4 nrmRaw = texture(u_nrm, v_uv);
+  vec2 zb = texture(u_zoneBlend, v_uv).rg;
+  float wProg = zb.r;
+  float wComp = zb.g;
+
+  vec3 albB = texture(u_albBase, v_uv).rgb;
+  vec3 albP = texture(u_albProg, v_uv).rgb;
+  vec3 albC = texture(u_albComp, v_uv).rgb;
+  vec3 albSrgb = mix(mix(albB, albP, wProg), albC, wComp);
+  vec3 alb = pow(albSrgb, vec3(2.2));
+
+  vec4 nB = texture(u_nrmBase, v_uv);
+  vec4 nP = texture(u_nrmProg, v_uv);
+  vec4 nC = texture(u_nrmComp, v_uv);
+  vec2 nrmRA = mix(mix(vec2(nB.r, nB.a), vec2(nP.r, nP.a), wProg), vec2(nC.r, nC.a), wComp);
+
   float rgh = clamp(texture(u_rgh, v_uv).r, 0.14, 1.0);
   float mtl = clamp(texture(u_mtl, v_uv).r * u_mtlStr, 0.0, 1.0);
   float cav = texture(u_cav, v_uv).r;
 
-  // Tileable 768x768 weave detail (8x16 tiles across 1:2 tapestry)
   vec2 duv = v_uv * vec2(8.0, 16.0);
   float detAlb = texture(u_detAlb, duv).r;
   float detAO  = texture(u_detAO,  duv).r;
   vec4 detNrmRaw = texture(u_detNrm, duv);
 
-  // Switch 2 LA-packed normal maps: R = X, A = Y
-  vec2 nMacro = (vec2(nrmRaw.r, nrmRaw.a) * 2.0 - 1.0) * u_nrmStr;
+  vec2 nMacro = (nrmRA * 2.0 - 1.0) * u_nrmStr;
   vec2 nDet   = (vec2(detNrmRaw.r, detNrmRaw.a) * 2.0 - 1.0) * (0.85 * u_detStr);
   vec2 nxy = nMacro + nDet;
   float nz = sqrt(max(0.02, 1.0 - min(0.98, dot(nxy, nxy))));
   vec3 N = normalize(vec3(nxy, nz));
 
-  // Surface pos in aspect-corrected space (X: 0..1, Y: 0..2)
   vec3 P = vec3(v_uv.x, v_uv.y * 2.0, 0.0);
   vec3 Lpos = vec3(u_lightPos.x, u_lightPos.y * 2.0, u_lightPos.z);
   vec3 Lvec = Lpos - P;
   float dist = length(Lvec);
   vec3 L = Lvec / max(dist, 0.0001);
 
-  // View vector responds slightly to 3D card rotation for real holographic metallic glint
   vec3 V = normalize(vec3(-u_tilt.y * 0.015, u_tilt.x * 0.015, 1.0));
   vec3 H = normalize(L + V);
 
-  // Smooth spotlight falloff
   float atten = 1.0 / (1.0 + (dist * dist) / (u_lightRad * u_lightRad));
   float ndotl = max(dot(N, L), 0.0);
   float ndoth = max(dot(N, H), 0.0);
@@ -372,9 +415,7 @@ function compile(type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    console.error(gl.getShaderInfoLog(s));
-  }
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
   return s;
 }
 
@@ -391,7 +432,13 @@ const loc = gl.getAttribLocation(prog, 'a_pos');
 gl.enableVertexAttribArray(loc);
 gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-const textures = {};
+const uniformNames = [
+  'u_albBase','u_albProg','u_albComp',
+  'u_nrmBase','u_nrmProg','u_nrmComp',
+  'u_rgh','u_mtl','u_cav','u_detAlb','u_detNrm','u_detAO','u_zoneBlend'
+];
+uniformNames.forEach((u, i) => gl.uniform1i(gl.getUniformLocation(prog, u), i));
+
 function loadTex(unit, url, repeat = false) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -407,7 +454,6 @@ function loadTex(unit, url, repeat = false) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      textures[unit] = t;
       resolve();
     };
     img.onerror = () => reject(url);
@@ -415,23 +461,87 @@ function loadTex(unit, url, repeat = false) {
   });
 }
 
-const VARIANTS = {
-  Complete: {
-    alb: 'Native_Originals/Cloth_TapestryChallengeMenu_Complete_Alb.png',
-    nrm: 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Nrm.png',
-    rgh: 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Rgh.png',
-  },
-  InProgress: {
-    alb: 'Native_Originals/Cloth_TapestryChallengeMenu_Alb.png',
-    nrm: 'PBR_Maps/Cloth_TapestryChallengeMenu_Nrm.png',
-    rgh: 'PBR_Maps/Cloth_TapestryChallengeMenu_Rgh.png',
-  },
-  Base: {
-    alb: 'Native_Originals/Cloth_TapestryChallengeMenu_Base_Alb.png',
-    nrm: 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Nrm.png',
-    rgh: 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Rgh.png',
+function loadPackedMask(groupIdx) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const off = document.createElement('canvas');
+      off.width = MASK_W; off.height = MASK_H;
+      const ctx = off.getContext('2d');
+      ctx.drawImage(img, 0, 0, MASK_W, MASK_H);
+      const data = ctx.getImageData(0, 0, MASK_W, MASK_H).data;
+      const npix = MASK_W * MASK_H;
+      for (let c = 0; c < 4; c++) {
+        const zi = groupIdx * 4 + c;
+        if (zi >= ZONES.length) break;
+        const plane = new Uint8Array(npix);
+        for (let p = 0; p < npix; p++) plane[p] = data[p * 4 + c];
+        zoneMaskPlanes[zi] = plane;
+      }
+      resolve();
+    };
+    img.onerror = () => reject(`LayerMasks_${groupIdx}.png`);
+    img.src = `PBR_Maps/LayerMasks_${groupIdx}.png`;
+  });
+}
+
+let zoneBlendTex = null;
+function initZoneBlendTex() {
+  zoneBlendTex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + 12);
+  gl.bindTexture(gl.TEXTURE_2D, zoneBlendTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MASK_W, MASK_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, blendRG);
+}
+
+function rebuildZoneBlend() {
+  const npix = MASK_W * MASK_H;
+  blendRG.fill(0);
+  for (let zi = 0; zi < ZONES.length; zi++) {
+    const st = zoneStates[zi];
+    if (st === 0) continue;
+    const plane = zoneMaskPlanes[zi];
+    if (!plane) continue;
+    const ch = (st === 1) ? 0 : 1; // R = InProgress, G = Complete
+    for (let p = 0; p < npix; p++) {
+      const v = plane[p];
+      if (v > blendRG[p * 4 + ch]) blendRG[p * 4 + ch] = v;
+    }
   }
-};
+  gl.activeTexture(gl.TEXTURE0 + 12);
+  gl.bindTexture(gl.TEXTURE_2D, zoneBlendTex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, MASK_W, MASK_H, gl.RGBA, gl.UNSIGNED_BYTE, blendRG);
+  render();
+}
+
+const STATE_LABELS = ['Empty', 'Silhouette', 'Complete'];
+function buildZoneUI() {
+  const list = document.getElementById('zoneList');
+  list.innerHTML = '';
+  ZONES.forEach((name, idx) => {
+    const div = document.createElement('div');
+    div.className = 'zone-item';
+    const st = zoneStates[idx];
+    div.innerHTML = `<span>${idx + 1}. ${name}</span><span class="badge st-${st}">${STATE_LABELS[st]}</span>`;
+    div.onclick = () => {
+      // Cycle: Complete (2) -> Empty (0) -> Silhouette (1) -> Complete (2)
+      zoneStates[idx] = (zoneStates[idx] === 2) ? 0 : (zoneStates[idx] === 0 ? 1 : 2);
+      buildZoneUI();
+      rebuildZoneBlend();
+    };
+    list.appendChild(div);
+  });
+}
+
+function setAllZones(st) {
+  zoneStates.fill(st);
+  buildZoneUI();
+  rebuildZoneBlend();
+}
 
 const state = {
   rotX: 8, rotY: -12, zoom: 1.0,
@@ -455,38 +565,6 @@ function updateLightBtn() {
 function toggleMoveLight() {
   state.movingLight = !state.movingLight;
   updateLightBtn();
-}
-
-const uniforms = ['u_alb','u_nrm','u_rgh','u_mtl','u_cav','u_detAlb','u_detNrm','u_detAO'];
-uniforms.forEach((u, i) => gl.uniform1i(gl.getUniformLocation(prog, u), i));
-
-async function initTextures(variant = 'Complete') {
-  statusEl.textContent = `Loading ${variant} PBR textures…`;
-  const v = VARIANTS[variant];
-  try {
-    await Promise.all([
-      loadTex(0, v.alb, false),
-      loadTex(1, v.nrm, false),
-      loadTex(2, v.rgh, false),
-      textures[3] ? Promise.resolve() : loadTex(3, 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Mtl.png', false),
-      textures[4] ? Promise.resolve() : loadTex(4, 'PBR_Maps/Cloth_TapestryChallengeMenu_Cav.png', false),
-      textures[5] ? Promise.resolve() : loadTex(5, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Alb.png', true),
-      textures[6] ? Promise.resolve() : loadTex(6, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Nrm.png', true),
-      textures[7] ? Promise.resolve() : loadTex(7, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_AO.png', true),
-    ]);
-    state.ready = true;
-    statusEl.innerHTML = '✅ <b>8 PBR textures active</b> (Albedo, Normal, Roughness, Metallic, Cavity, 3× Weave Detail)';
-    render();
-  } catch (err) {
-    statusEl.innerHTML = '⚠️ Could not load textures via <code>file://</code> (browser CORS). Open via a local server (<code>python -m http.server</code>) or GitHub Pages.';
-  }
-}
-
-function setVariant(v) {
-  ['Complete','InProgress','Base'].forEach(k => {
-    document.getElementById('v' + k).classList.toggle('active', k === v);
-  });
-  initTextures(v);
 }
 
 function hexToRgb(hex) {
@@ -529,7 +607,7 @@ function savePNG() {
     canvas.toBlob(blob => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.download = `OoT_Tapestry_CustomLit_${tw}x${th}.png`;
+      a.download = `OoT_Tapestry_Custom_${tw}x${th}.png`;
       a.href = url;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -588,7 +666,6 @@ function render() {
   gl.drawArrays(gl.TRIANGLES, 0, 6);
 }
 
-// Mouse / touch interaction
 stage.addEventListener('contextmenu', e => e.preventDefault());
 stage.addEventListener('pointerdown', e => {
   state.dragging = true;
@@ -635,8 +712,36 @@ stage.addEventListener('wheel', e => {
 
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
 
-updateTransform();
-initTextures('Complete');
+async function boot() {
+  buildZoneUI();
+  updateTransform();
+  initZoneBlendTex();
+  try {
+    await Promise.all([
+      loadTex(0, 'Native_Originals/Cloth_TapestryChallengeMenu_Base_Alb.png', false),
+      loadTex(1, 'Native_Originals/Cloth_TapestryChallengeMenu_Alb.png', false),
+      loadTex(2, 'Native_Originals/Cloth_TapestryChallengeMenu_Complete_Alb.png', false),
+      loadTex(3, 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Nrm.png', false),
+      loadTex(4, 'PBR_Maps/Cloth_TapestryChallengeMenu_Nrm.png', false),
+      loadTex(5, 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Nrm.png', false),
+      loadTex(6, 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Rgh.png', false),
+      loadTex(7, 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Mtl.png', false),
+      loadTex(8, 'PBR_Maps/Cloth_TapestryChallengeMenu_Cav.png', false),
+      loadTex(9, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Alb.png', true),
+      loadTex(10, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Nrm.png', true),
+      loadTex(11, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_AO.png', true),
+      loadPackedMask(0), loadPackedMask(1), loadPackedMask(2),
+      loadPackedMask(3), loadPackedMask(4), loadPackedMask(5),
+    ]);
+    state.ready = true;
+    rebuildZoneBlend();
+    statusEl.innerHTML = '✅ <b>All 21 zones + 12 PBR maps active</b> — click any zone or export up to 6144×12288 PNG!';
+  } catch (err) {
+    statusEl.innerHTML = '⚠️ Open via local server (<code>python -m http.server</code>) or GitHub Pages (browser blocks <code>file://</code> textures).';
+  }
+}
+
+boot();
 </script>
 </body>
 </html>
