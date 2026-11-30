@@ -162,7 +162,7 @@
   <div class="stage" id="stage">
     <div class="card-wrap" id="cardWrap">
       <div class="card" id="card">
-        <canvas id="gl" width="1024" height="2048"></canvas>
+        <canvas id="gl" width="1536" height="3072"></canvas>
         <div class="light-dot" id="lightDot"></div>
       </div>
     </div>
@@ -244,9 +244,29 @@
     </div>
 
     <div class="section">
+      <div class="section-label">Export Custom Lit Render</div>
+      <div class="row">
+        <label for="exportRes">PNG Resolution</label>
+        <select id="exportRes" style="background:#1c1713;color:#f3ede2;border:1px solid rgba(212,175,95,0.35);border-radius:5px;padding:4px 6px;font-size:12px;">
+          <option value="1536x3072">1536 × 3072 (Native)</option>
+          <option value="3072x6144">3072 × 6144 (2× HD)</option>
+          <option value="6144x12288" selected>6144 × 12288 (4× Ultra-HD 75.5 MP)</option>
+        </select>
+      </div>
       <div class="btn-grid">
         <button onclick="resetView()">Reset 3D View</button>
-        <button class="primary" onclick="savePNG()">Save PNG</button>
+        <button class="primary" id="saveBtn" onclick="savePNG()">Save PNG</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Max-Res Direct Downloads</div>
+      <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;">
+        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288.png" target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Complete Neutral (6144×12288 PNG)</a>
+        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/Tapestry_Complete_6144x12288_Lit.png" target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Complete Temple Lit (6144×12288 PNG)</a>
+        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/releases/download/v1.0/DeskMat_120x60cm_Neutral_AliExpress_PrintReady_300DPI.jpg" target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Desk Mat 120×60cm 300 DPI (14409×7323)</a>
+        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry/blob/main/Gobelin_Tapestry_Pattern/OoT_Tapestry_Gobelin_1000x800_ExactGameWeave_DMC.pdf" target="_blank" style="color:var(--gold);text-decoration:none;">⬇ Gobelin 1:1 Pattern PDF (1000×800 DMC)</a>
+        <a href="https://github.com/JoelBeja2000/oot-switch2-tapestry" target="_blank" style="color:var(--muted);text-decoration:none;">↗ Full GitHub Repository (All 21 Layers + PBR)</a>
       </div>
     </div>
   </aside>
@@ -496,11 +516,29 @@ function resetView() {
 }
 
 function savePNG() {
-  render();
-  const a = document.createElement('a');
-  a.download = 'OoT_Tapestry_CustomLit.png';
-  a.href = canvas.toDataURL('image/png');
-  a.click();
+  const btn = document.getElementById('saveBtn');
+  const [ew, eh] = document.getElementById('exportRes').value.split('x').map(Number);
+  const maxDim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+  const tw = Math.min(ew, maxDim), th = Math.min(eh, maxDim);
+  btn.textContent = `Rendering ${tw}×${th}…`;
+  btn.disabled = true;
+  setTimeout(() => {
+    const prevW = canvas.width, prevH = canvas.height;
+    canvas.width = tw; canvas.height = th;
+    render();
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = `OoT_Tapestry_CustomLit_${tw}x${th}.png`;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      canvas.width = prevW; canvas.height = prevH;
+      render();
+      btn.textContent = 'Save PNG';
+      btn.disabled = false;
+    }, 'image/png');
+  }, 50);
 }
 
 const cardWrap = document.getElementById('cardWrap');
