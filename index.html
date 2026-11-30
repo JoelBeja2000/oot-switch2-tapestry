@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ocarina of Time (Switch 2) — Interactive 3D PBR Tapestry Card | JoelBeja2000</title>
+<style>
+  :root {
+    --bg: #0c0a09;
+    --panel: rgba(20, 17, 15, 0.88);
+    --border: rgba(212, 175, 95, 0.28);
+    --gold: #e5be67;
+    --text: #f3ede2;
+    --muted: #a99e8d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #1c1612 0%, #090706 75%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    user-select: none;
+  }
+  .layout {
+    display: flex; width: 100%; height: 100%;
+  }
+  .stage {
+    flex: 1; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 1400px;
+    overflow: hidden;
+    cursor: grab;
+  }
+  .stage:active { cursor: grabbing; }
+
+  .card-wrap {
+    transform-style: preserve-3d;
+    transition: transform 0.04s linear;
+    will-change: transform;
+  }
+  .card {
+    position: relative;
+    width: min(44vh, 420px);
+    aspect-ratio: 1 / 2;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(229, 190, 103, 0.35),
+      inset 0 0 24px rgba(0, 0, 0, 0.5);
+    background: #1a1410;
+    transform-style: preserve-3d;
+  }
+  canvas#gl {
+    width: 100%; height: 100%; display: block;
+  }
+  .light-dot {
+    position: absolute;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 18px 6px rgba(255, 215, 130, 0.85);
+    opacity: 0.85;
+    z-index: 5;
+  }
+  .hint {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 12, 10, 0.78);
+    border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 999px;
+    font-size: 12px; color: var(--muted);
+    pointer-events: none; white-space: nowrap;
+  }
+  .hint b { color: var(--gold); font-weight: 600; }
+
+  .sidebar {
+    width: 310px; height: 100%;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    padding: 18px 16px;
+    overflow-y: auto;
+    backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; gap: 14px;
+    z-index: 10;
+  }
+  .title {
+    font-size: 15px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.3px;
+  }
+  .subtitle { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .section {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .section-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--gold); font-weight: 600;
+  }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12.5px;
+  }
+  .row label { color: #d8cfc0; flex: 1; }
+  .row span.val { color: var(--gold); font-variant-numeric: tabular-nums; font-size: 11.5px; min-width: 36px; text-align: right; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--gold); cursor: pointer;
+  }
+  input[type="color"] {
+    width: 38px; height: 24px; border: 1px solid var(--border);
+    background: transparent; border-radius: 4px; cursor: pointer;
+  }
+  .btn-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .btn-grid-3 {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  }
+  button {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--gold); background: rgba(229, 190, 103, 0.12); }
+  button.active {
+    background: rgba(229, 190, 103, 0.22);
+    border-color: var(--gold);
+    color: #fff;
+    font-weight: 600;
+  }
+  button.primary {
+    background: linear-gradient(135deg, #c99b40, #9d7123);
+    border-color: #f0cf80; color: #110d07; font-weight: 700;
+    padding: 9px 12px;
+  }
+  button.primary:hover { filter: brightness(1.1); }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: #d8cfc0;
+  }
+  .status {
+    font-size: 11.5px; color: var(--muted);
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08);
+    padding: 8px 10px; border-radius: 6px; line-height: 1.4;
+  }
+  @media (max-width: 780px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: 42%; border-left: none; border-top: 1px solid var(--border); }
+    .card { width: min(36vh, 260px); }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="stage" id="stage">
+    <div class="card-wrap" id="cardWrap">
+      <div class="card" id="card">
+        <canvas id="gl" width="1024" height="2048"></canvas>
+        <div class="light-dot" id="lightDot"></div>
+      </div>
+    </div>
+    <div class="hint">
+      <b>Drag</b> to rotate 3D &nbsp;•&nbsp; <b>Shift + Drag</b> (or right-click) to move spotlight &nbsp;•&nbsp; <b>Scroll</b> to zoom
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div>
+      <div class="title">OoT Switch 2 — 3D PBR Tapestry</div>
+      <div class="subtitle">Real-time Normal + Metallic + Roughness + Weave • by JoelBeja2000</div>
+    </div>
+
+    <div class="status" id="status">Loading original Switch 2 PBR textures…</div>
+
+    <div class="section">
+      <div class="section-label">Tapestry State</div>
+      <div class="btn-grid-3">
+        <button id="vComplete" class="active" onclick="setVariant('Complete')">Complete</button>
+        <button id="vInProgress" onclick="setVariant('InProgress')">In Progress</button>
+        <button id="vBase" onclick="setVariant('Base')">Empty Base</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Lighting Presets</div>
+      <div class="btn-grid">
+        <button onclick="applyPreset('temple')">Temple of Time</button>
+        <button onclick="applyPreset('museum')">Museum Daylight</button>
+        <button onclick="applyPreset('moon')">Moonlight Blue</button>
+        <button onclick="applyPreset('ganon')">Ganon Fire</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Real-Time Spotlight</div>
+      <div class="toggle-row">
+        <label for="followMouse">Spotlight follows cursor</label>
+        <input type="checkbox" id="followMouse" checked />
+      </div>
+      <div class="toggle-row">
+        <label for="showDot">Show light indicator</label>
+        <input type="checkbox" id="showDot" checked />
+      </div>
+      <div class="row">
+        <label>Light Color</label>
+        <input type="color" id="lightColor" value="#ffd29d" />
+      </div>
+      <div>
+        <div class="row"><label>Light Intensity</label><span class="val" id="vInt">1.60</span></div>
+        <input type="range" id="lightInt" min="0.2" max="3.5" step="0.05" value="1.60" />
+      </div>
+      <div>
+        <div class="row"><label>Light Height (Z)</label><span class="val" id="vLz">0.55</span></div>
+        <input type="range" id="lightZ" min="0.15" max="1.8" step="0.02" value="0.55" />
+      </div>
+      <div>
+        <div class="row"><label>Spotlight Radius</label><span class="val" id="vRad">1.15</span></div>
+        <input type="range" id="lightRad" min="0.25" max="3.0" step="0.05" value="1.15" />
+      </div>
+      <div>
+        <div class="row"><label>Ambient Light</label><span class="val" id="vAmb">0.24</span></div>
+        <input type="range" id="ambient" min="0.02" max="1.0" step="0.02" value="0.24" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Material &amp; Relief</div>
+      <div>
+        <div class="row"><label>3D Embroidery Relief</label><span class="val" id="vNrm">1.20</span></div>
+        <input type="range" id="nrmStr" min="0.0" max="2.5" step="0.05" value="1.20" />
+      </div>
+      <div>
+        <div class="row"><label>Woven Thread Detail</label><span class="val" id="vDet">0.85</span></div>
+        <input type="range" id="detStr" min="0.0" max="1.5" step="0.05" value="0.85" />
+      </div>
+      <div>
+        <div class="row"><label>Metallic Gold Shine</label><span class="val" id="vMtl">1.10</span></div>
+        <input type="range" id="mtlStr" min="0.0" max="2.5" step="0.05" value="1.10" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="btn-grid">
+        <button onclick="resetView()">Reset 3D View</button>
+        <button class="primary" onclick="savePNG()">Save PNG</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: true });
+const statusEl = document.getElementById('status');
+
+if (!gl) {
+  statusEl.textContent = 'WebGL2 is required to render the PBR shaders.';
+}
+
+const vsSrc = `#version 300 es
+in vec2 a_pos;
+out vec2 v_uv;
+void main() {
+  v_uv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`;
+
+const fsSrc = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+out vec4 outColor;
+
+uniform sampler2D u_alb;
+uniform sampler2D u_nrm;
+uniform sampler2D u_rgh;
+uniform sampler2D u_mtl;
+uniform sampler2D u_cav;
+uniform sampler2D u_detAlb;
+uniform sampler2D u_detNrm;
+uniform sampler2D u_detAO;
+
+uniform vec3 u_lightPos;   // x,y in [0..1], z height
+uniform vec3 u_lightCol;
+uniform float u_lightInt;
+uniform float u_lightRad;
+uniform float u_ambient;
+uniform float u_nrmStr;
+uniform float u_detStr;
+uniform float u_mtlStr;
+uniform vec2 u_tilt;       // card tilt for view vector shift
+
+vec3 aces(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+void main() {
+  vec3 alb = pow(texture(u_alb, v_uv).rgb, vec3(2.2));
+  vec4 nrmRaw = texture(u_nrm, v_uv);
+  float rgh = clamp(texture(u_rgh, v_uv).r, 0.14, 1.0);
+  float mtl = clamp(texture(u_mtl, v_uv).r * u_mtlStr, 0.0, 1.0);
+  float cav = texture(u_cav, v_uv).r;
+
+  // Tileable 768x768 weave detail (8x16 tiles across 1:2 tapestry)
+  vec2 duv = v_uv * vec2(8.0, 16.0);
+  float detAlb = texture(u_detAlb, duv).r;
+  float detAO  = texture(u_detAO,  duv).r;
+  vec4 detNrmRaw = texture(u_detNrm, duv);
+
+  // Switch 2 LA-packed normal maps: R = X, A = Y
+  vec2 nMacro = (vec2(nrmRaw.r, nrmRaw.a) * 2.0 - 1.0) * u_nrmStr;
+  vec2 nDet   = (vec2(detNrmRaw.r, detNrmRaw.a) * 2.0 - 1.0) * (0.85 * u_detStr);
+  vec2 nxy = nMacro + nDet;
+  float nz = sqrt(max(0.02, 1.0 - min(0.98, dot(nxy, nxy))));
+  vec3 N = normalize(vec3(nxy, nz));
+
+  // Surface pos in aspect-corrected space (X: 0..1, Y: 0..2)
+  vec3 P = vec3(v_uv.x, v_uv.y * 2.0, 0.0);
+  vec3 Lpos = vec3(u_lightPos.x, u_lightPos.y * 2.0, u_lightPos.z);
+  vec3 Lvec = Lpos - P;
+  float dist = length(Lvec);
+  vec3 L = Lvec / max(dist, 0.0001);
+
+  // View vector responds slightly to 3D card rotation for real holographic metallic glint
+  vec3 V = normalize(vec3(-u_tilt.y * 0.015, u_tilt.x * 0.015, 1.0));
+  vec3 H = normalize(L + V);
+
+  // Smooth spotlight falloff
+  float atten = 1.0 / (1.0 + (dist * dist) / (u_lightRad * u_lightRad));
+  float ndotl = max(dot(N, L), 0.0);
+  float ndoth = max(dot(N, H), 0.0);
+
+  float shininess = 6.0 + 64.0 * pow(1.0 - rgh, 2.0);
+  float spec = pow(ndoth, shininess) * (0.06 + 0.55 * mtl) * (1.15 - 0.65 * rgh);
+  vec3 specCol = mix(vec3(1.0), alb, mtl);
+
+  float detFactor = mix(1.0, (0.62 + 0.38 * detAO) * (1.0 + (detAlb - 0.705) * 0.35), u_detStr);
+  float ao = (0.72 + 0.28 * cav) * detFactor;
+
+  vec3 diffuse = alb * (1.0 - 0.55 * mtl) * (vec3(u_ambient) + ndotl * atten * u_lightInt * u_lightCol);
+  vec3 specular = specCol * spec * atten * u_lightInt * u_lightCol;
+
+  vec3 hdr = (diffuse + specular) * ao;
+  vec3 srgb = pow(aces(hdr), vec3(1.0 / 2.2));
+  outColor = vec4(srgb, 1.0);
+}`;
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    console.error(gl.getShaderInfoLog(s));
+  }
+  return s;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const quad = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'a_pos');
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const textures = {};
+function loadTex(unit, url, repeat = false) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      textures[unit] = t;
+      resolve();
+    };
+    img.onerror = () => reject(url);
+    img.src = url;
+  });
+}
+
+const VARIANTS = {
+  Complete: {
+    alb: 'Native_Originals/Cloth_TapestryChallengeMenu_Complete_Alb.png',
+    nrm: 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Nrm.png',
+    rgh: 'PBR_Maps/Cloth_TapestryChallengeMenu_Complete_Rgh.png',
+  },
+  InProgress: {
+    alb: 'Native_Originals/Cloth_TapestryChallengeMenu_Alb.png',
+    nrm: 'PBR_Maps/Cloth_TapestryChallengeMenu_Nrm.png',
+    rgh: 'PBR_Maps/Cloth_TapestryChallengeMenu_Rgh.png',
+  },
+  Base: {
+    alb: 'Native_Originals/Cloth_TapestryChallengeMenu_Base_Alb.png',
+    nrm: 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Nrm.png',
+    rgh: 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Rgh.png',
+  }
+};
+
+const state = {
+  rotX: 8, rotY: -12, zoom: 1.0,
+  lx: 0.35, ly: 0.32,
+  dragging: false, dragLight: false, lastX: 0, lastY: 0,
+  ready: false
+};
+
+const uniforms = ['u_alb','u_nrm','u_rgh','u_mtl','u_cav','u_detAlb','u_detNrm','u_detAO'];
+uniforms.forEach((u, i) => gl.uniform1i(gl.getUniformLocation(prog, u), i));
+
+async function initTextures(variant = 'Complete') {
+  statusEl.textContent = `Loading ${variant} PBR textures…`;
+  const v = VARIANTS[variant];
+  try {
+    await Promise.all([
+      loadTex(0, v.alb, false),
+      loadTex(1, v.nrm, false),
+      loadTex(2, v.rgh, false),
+      textures[3] ? Promise.resolve() : loadTex(3, 'PBR_Maps/Cloth_TapestryChallengeMenu_Base_Mtl.png', false),
+      textures[4] ? Promise.resolve() : loadTex(4, 'PBR_Maps/Cloth_TapestryChallengeMenu_Cav.png', false),
+      textures[5] ? Promise.resolve() : loadTex(5, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Alb.png', true),
+      textures[6] ? Promise.resolve() : loadTex(6, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_Nrm.png', true),
+      textures[7] ? Promise.resolve() : loadTex(7, 'PBR_Maps/Cloth_TapestryChallengeMenu_Detail_AO.png', true),
+    ]);
+    state.ready = true;
+    statusEl.innerHTML = '✅ <b>8 PBR textures active</b> (Albedo, Normal, Roughness, Metallic, Cavity, 3× Weave Detail)';
+    render();
+  } catch (err) {
+    statusEl.innerHTML = '⚠️ Could not load textures via <code>file://</code> (browser CORS). Open via a local server (<code>python -m http.server</code>) or GitHub Pages.';
+  }
+}
+
+function setVariant(v) {
+  ['Complete','InProgress','Base'].forEach(k => {
+    document.getElementById('v' + k).classList.toggle('active', k === v);
+  });
+  initTextures(v);
+}
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+function applyPreset(name) {
+  const p = {
+    temple: { col: '#ffd29d', int: 1.65, z: 0.55, rad: 1.15, amb: 0.24 },
+    museum: { col: '#ffffff', int: 1.35, z: 1.10, rad: 2.20, amb: 0.42 },
+    moon:   { col: '#84b4ff', int: 1.85, z: 0.50, rad: 0.95, amb: 0.14 },
+    ganon:  { col: '#ff642e', int: 2.20, z: 0.40, rad: 0.85, amb: 0.12 },
+  }[name];
+  document.getElementById('lightColor').value = p.col;
+  document.getElementById('lightInt').value = p.int;
+  document.getElementById('lightZ').value = p.z;
+  document.getElementById('lightRad').value = p.rad;
+  document.getElementById('ambient').value = p.amb;
+  render();
+}
+
+function resetView() {
+  state.rotX = 0; state.rotY = 0; state.zoom = 1.0;
+  updateTransform();
+  render();
+}
+
+function savePNG() {
+  render();
+  const a = document.createElement('a');
+  a.download = 'OoT_Tapestry_CustomLit.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+const cardWrap = document.getElementById('cardWrap');
+const card = document.getElementById('card');
+const stage = document.getElementById('stage');
+const lightDot = document.getElementById('lightDot');
+
+function updateTransform() {
+  cardWrap.style.transform = `scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
+}
+
+function render() {
+  if (!state.ready) return;
+  const col = hexToRgb(document.getElementById('lightColor').value);
+  const lInt = parseFloat(document.getElementById('lightInt').value);
+  const lZ   = parseFloat(document.getElementById('lightZ').value);
+  const lRad = parseFloat(document.getElementById('lightRad').value);
+  const amb  = parseFloat(document.getElementById('ambient').value);
+  const nrmS = parseFloat(document.getElementById('nrmStr').value);
+  const detS = parseFloat(document.getElementById('detStr').value);
+  const mtlS = parseFloat(document.getElementById('mtlStr').value);
+
+  document.getElementById('vInt').textContent = lInt.toFixed(2);
+  document.getElementById('vLz').textContent  = lZ.toFixed(2);
+  document.getElementById('vRad').textContent = lRad.toFixed(2);
+  document.getElementById('vAmb').textContent = amb.toFixed(2);
+  document.getElementById('vNrm').textContent = nrmS.toFixed(2);
+  document.getElementById('vDet').textContent = detS.toFixed(2);
+  document.getElementById('vMtl').textContent = mtlS.toFixed(2);
+
+  lightDot.style.display = document.getElementById('showDot').checked ? 'block' : 'none';
+  lightDot.style.left = (state.lx * 100) + '%';
+  lightDot.style.top  = (state.ly * 100) + '%';
+  lightDot.style.boxShadow = `0 0 22px 8px ${document.getElementById('lightColor').value}`;
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.uniform3f(gl.getUniformLocation(prog, 'u_lightPos'), state.lx, state.ly, lZ);
+  gl.uniform3f(gl.getUniformLocation(prog, 'u_lightCol'), col[0], col[1], col[2]);
+  gl.uniform1f(gl.getUniformLocation(prog, 'u_lightInt'), lInt);
+  gl.uniform1f(gl.getUniformLocation(prog, 'u_lightRad'), lRad);
+  gl.uniform1f(gl.getUniformLocation(prog, 'u_ambient'), amb);
+  gl.uniform1f(gl.getUniformLocation(prog, 'u_nrmStr'), nrmS);
+  gl.uniform1f(gl.getUniformLocation(prog, 'u_detStr'), detS);
+  gl.uniform1f(gl.getUniformLocation(prog, 'u_mtlStr'), mtlS);
+  gl.uniform2f(gl.getUniformLocation(prog, 'u_tilt'), state.rotX, state.rotY);
+
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+
+// Mouse / touch interaction
+stage.addEventListener('contextmenu', e => e.preventDefault());
+stage.addEventListener('pointerdown', e => {
+  state.dragging = true;
+  state.dragLight = e.shiftKey || e.button === 2;
+  state.lastX = e.clientX; state.lastY = e.clientY;
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  const rect = card.getBoundingClientRect();
+  const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+  if (state.dragging) {
+    if (state.dragLight) {
+      state.lx = nx; state.ly = ny;
+    } else {
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      state.rotY = Math.max(-75, Math.min(75, state.rotY + dx * 0.45));
+      state.rotX = Math.max(-75, Math.min(75, state.rotX - dy * 0.45));
+      state.lastX = e.clientX; state.lastY = e.clientY;
+      updateTransform();
+    }
+    render();
+  } else if (document.getElementById('followMouse').checked) {
+    state.lx = nx; state.ly = ny;
+    render();
+  }
+});
+stage.addEventListener('pointerup', () => { state.dragging = false; });
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  state.zoom = Math.max(0.55, Math.min(2.6, state.zoom - e.deltaY * 0.001));
+  updateTransform();
+}, { passive: false });
+
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
+
+updateTransform();
+initTextures('Complete');
+</script>
+</body>
+</html>

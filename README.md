@@ -2,6 +2,9 @@
 
 Extracted and reconstructed directly from the original Nintendo Switch 2 game files by **JoelBeja2000**.
 
+> ### ✨ [Launch Live Interactive 3D PBR Tapestry Viewer (Real-Time Spotlight)](https://joelbeja2000.github.io/oot-switch2-tapestry/)
+> Rotate the tapestry freely in 3D and move a real-time spotlight over all 8 original Switch 2 PBR maps (Albedo, Normal, Roughness, Metallic gold thread, Cavity, and 1:1 woven threads) right in your browser!
+
 This repository contains the complete Challenge Menu Tapestry at maximum detail (`6144 × 12288` px, 75.5 MP), all **21 individual quest/story elements as separate transparent layers**, the **native raw game textures**, the **PBR maps** (Normal, Roughness, Metallic, Cavity, Detail weave), and a **300 DPI print-ready desk mat version (`120 × 60 cm`)**.
 
 > **Zero AI upscaling or hallucinated details:** Every woven thread and embroidery ridge in the `6144 × 12288` renders is produced exclusively from the game's original assets — combining the native `1536 × 3072` albedo & normal maps with the game's own tileable `768 × 768` fabric weave (`Detail_Alb`, `Detail_AO`, and `Detail_Nrm`) at 1:1 native thread resolution.
